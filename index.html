@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Droit des affaires — Révision CAC</title>
+<style>
+  :root{
+    --gold:#CAB67F;
+    --red:#AC2429;
+    --cream:#F4F0E5;
+    --dark:#2C2C2A;
+    --white:#FFFFFF;
+    --gold-soft: rgba(202,182,127,0.18);
+    --red-soft: rgba(172,36,41,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Century Gothic','Arial',sans-serif;
+    background:var(--cream);
+    color:var(--dark);
+  }
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    padding-bottom:20px;
+    border-bottom:2px solid var(--gold);
+  }
+  .eyebrow{
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--red);
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  h1{
+    font-size:26px;
+    margin:0 0 6px;
+    color:var(--dark);
+    font-weight:700;
+  }
+  .subtitle{
+    font-size:13px;
+    color:#6b6a63;
+  }
+
+  /* progress */
+  .progress-shell{
+    background:var(--white);
+    border:1px solid var(--gold-soft);
+    border-radius:999px;
+    height:8px;
+    overflow:hidden;
+    margin:24px 0 4px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--red));
+    width:0%;
+    transition:width .35s ease;
+  }
+  .progress-label{
+    text-align:right;
+    font-size:12px;
+    color:#8a887f;
+    margin-bottom:10px;
+  }
+
+  .section-tag{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--red);
+    background:var(--red-soft);
+    padding:4px 10px;
+    border-radius:4px;
+    margin-bottom:10px;
+  }
+
+  .card{
+    background:var(--white);
+    border:1px solid #e7e2d4;
+    border-radius:10px;
+    padding:26px 24px;
+    box-shadow:0 2px 10px rgba(44,44,42,0.05);
+  }
+
+  .q-number{
+    font-size:34px;
+    font-weight:700;
+    color:var(--gold);
+    line-height:1;
+    margin-bottom:6px;
+    font-family:'Arial',sans-serif;
+  }
+
+  .q-text{
+    font-size:17px;
+    line-height:1.5;
+    margin:0 0 20px;
+    color:var(--dark);
+    font-weight:700;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .opt-btn{
+    text-align:left;
+    padding:13px 16px;
+    border-radius:8px;
+    border:1.5px solid #e0dbc9;
+    background:var(--cream);
+    color:var(--dark);
+    font-size:14.5px;
+    font-family:inherit;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .opt-btn:hover{
+    border-color:var(--gold);
+    background:var(--gold-soft);
+  }
+  .opt-btn.selected{
+    border-color:var(--red);
+    background:var(--red-soft);
+    font-weight:700;
+  }
+  .opt-btn:disabled{
+    cursor:default;
+  }
+  .opt-btn.correct{
+    border-color:#4a7c4a;
+    background:rgba(74,124,74,0.12);
+    font-weight:700;
+  }
+  .opt-btn.incorrect{
+    border-color:var(--red);
+    background:rgba(172,36,41,0.14);
+  }
+
+  .feedback{
+    margin-top:14px;
+    font-size:13px;
+    padding:10px 12px;
+    border-radius:6px;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(74,124,74,0.10); color:#355c35;}
+  .feedback.ko{background:var(--red-soft); color:var(--red);}
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:24px;
+  }
+  .nav-btn{
+    padding:11px 22px;
+    border-radius:999px;
+    border:none;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .nav-btn.primary{
+    background:var(--red);
+    color:var(--white);
+  }
+  .nav-btn.primary:disabled{
+    background:#d9b9ba;
+    cursor:not-allowed;
+  }
+  .nav-btn.ghost{
+    background:transparent;
+    color:#8a887f;
+    border:1px solid #d9d4c4;
+  }
+  .nav-btn:not(:disabled):hover{transform:translateY(-1px);}
+
+  /* Résultat */
+  .result-card{
+    text-align:center;
+    padding:40px 28px;
+  }
+  .score-ring{
+    width:150px;height:150px;
+    margin:10px auto 20px;
+    border-radius:50%;
+    background: conic-gradient(var(--red) calc(var(--pct)*1%), var(--gold-soft) 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .score-ring-inner{
+    width:120px;height:120px;
+    background:var(--white);
+    border-radius:50%;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .score-big{font-size:32px;font-weight:700;color:var(--dark);}
+  .score-sub{font-size:12px;color:#8a887f;}
+
+  .breakdown{
+    text-align:left;
+    margin-top:28px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 16px;
+    background:var(--cream);
+    border-radius:8px;
+    border:1px solid #e7e2d4;
+  }
+  .breakdown-row .label{font-size:13.5px;font-weight:700;}
+  .breakdown-row .val{font-size:13.5px;color:var(--red);font-weight:700;}
+
+  .verdict{
+    margin-top:22px;
+    font-size:14px;
+    line-height:1.6;
+    color:#555349;
+  }
+
+  .restart{
+    margin-top:26px;
+  }
+
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Révision CAFCAC</div>
+    <h1>Quiz — Droit des affaires</h1>
+    <div class="subtitle">Droit commercial · Droit fiscal · Droit pénal des affaires — 40 questions, 1 point chacune</div>
+  </header>
+
+  <div id="quizArea">
+    <div class="progress-shell"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">Question 1 / 16</div>
+
+    <div class="card">
+      <span class="section-tag" id="sectionTag">Droit commercial</span>
+      <div class="q-number" id="qNumber">01</div>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="optionsArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn ghost" id="btnQuit">Recommencer</button>
+        <button class="nav-btn primary" id="btnNext" disabled>Question suivante</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultArea" class="hidden">
+    <div class="card result-card">
+      <div class="section-tag">Résultat</div>
+      <div class="score-ring" id="scoreRing">
+        <div class="score-ring-inner">
+          <div class="score-big" id="scoreBig">0/16</div>
+          <div class="score-sub">points</div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="breakdown" id="breakdown"></div>
+      <button class="nav-btn primary restart" id="btnRestart">Refaire le quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // Droit commercial (14)
+  {theme:"Droit commercial", text:"Le fonds de commerce est constitué d'éléments corporels et incorporels. Lequel des éléments suivants n'en fait PAS partie de plein droit (sauf clause contraire) ?",
+   options:["La clientèle","Le droit au bail","Les immeubles dans lesquels le commerce est exploité","L'enseigne et le nom commercial"], correct:2,
+   explain:"Les immeubles sont exclus du fonds de commerce : ce sont des biens distincts, soumis à leur propre régime."},
+  {theme:"Droit commercial", text:"Dans une SAS, qui fixe librement les conditions de nomination et de révocation du président ?",
+   options:["Le Code de commerce, de manière impérative","Les statuts","L'assemblée générale ordinaire annuelle obligatoirement","Le commissaire aux comptes"], correct:1,
+   explain:"La SAS se caractérise par une grande liberté statutaire, notamment sur la gouvernance."},
+  {theme:"Droit commercial", text:"Quelle procédure collective suppose que le débiteur n'est PAS en état de cessation des paiements ?",
+   options:["Le redressement judiciaire","La liquidation judiciaire","La sauvegarde","Le rétablissement professionnel"], correct:2,
+   explain:"La sauvegarde est ouverte à un débiteur en difficulté mais qui n'est pas encore en cessation des paiements."},
+  {theme:"Droit commercial", text:"Le bail commercial est conclu, sauf exception, pour une durée minimale de :",
+   options:["3 ans","6 ans","9 ans","12 ans"], correct:2,
+   explain:"Le bail commercial classique dit « 3-6-9 » a une durée minimale de 9 ans."},
+  {theme:"Droit commercial", text:"Dans une SARL, la révocation du gérant statutaire pour juste motif nécessite en principe une décision prise :",
+   options:["À l'unanimité des associés","À la majorité des associés représentant plus de la moitié des parts sociales (sauf clause contraire)","Par le seul président du tribunal de commerce","Par le commissaire aux comptes"], correct:1,
+   explain:"Sauf clause statutaire contraire, la majorité requise est celle des associés représentant plus de la moitié des parts sociales."},
+  {theme:"Droit commercial", text:"Le privilège du vendeur de fonds de commerce impayé porte :",
+   options:["Sur l'ensemble du patrimoine de l'acquéreur","Sur les seuls éléments corporels du fonds","Sur les éléments du fonds désignés dans l'acte de vente et publiés","Uniquement sur la clientèle"], correct:2,
+   explain:"Le privilège porte sur les éléments désignés dans l'acte et publiés, non sur la totalité automatique du fonds."},
+  {theme:"Droit commercial", text:"Un acte est réputé acte de commerce par la forme, quelle que soit la qualité de son auteur ou l'objet de l'opération, dans le cas de :",
+   options:["L'achat pour revendre","La lettre de change","Les opérations de banque","Le transport"], correct:1,
+   explain:"La lettre de change est un acte de commerce par la forme, quelles que soient les parties concernées."},
+  {theme:"Droit commercial", text:"Dans une société en nom collectif (SNC), les associés répondent des dettes sociales :",
+   options:["Uniquement à hauteur de leurs apports","Indéfiniment mais non solidairement","Indéfiniment et solidairement sur leur patrimoine personnel","Ils ne répondent jamais des dettes sociales"], correct:2,
+   explain:"La SNC se caractérise par la responsabilité indéfinie et solidaire des associés, tous ayant la qualité de commerçant."},
+  {theme:"Droit commercial", text:"Dans une SARL, la cession de parts sociales à un tiers étranger à la société est en principe soumise à :",
+   options:["Aucune formalité particulière","Un agrément préalable des associés représentant la majorité prévue par la loi ou les statuts","L'accord du seul gérant","Une autorisation du tribunal de commerce"], correct:1,
+   explain:"La cession à un tiers est soumise à agrément (majorité légale ou statutaire plus stricte), contrairement à la cession entre associés, conjoints, ascendants ou descendants, libre sauf clause contraire."},
+  {theme:"Droit commercial", text:"Le nantissement du fonds de commerce peut porter sur :",
+   options:["Le nom commercial, l'enseigne, le droit au bail, la clientèle et le matériel commercial, mais pas sur les marchandises","L'intégralité du stock de marchandises obligatoirement","Les seuls immeubles d'exploitation","Le seul droit au bail"], correct:0,
+   explain:"Le nantissement porte sur les éléments incorporels et le matériel, à l'exclusion des marchandises, sauf dispositions particulières."},
+  {theme:"Droit commercial", text:"La durée maximale d'un plan de redressement judiciaire est, en principe :",
+   options:["3 ans","5 ans","10 ans (15 ans pour les exploitants agricoles)","Illimitée"], correct:2,
+   explain:"Le plan de redressement peut s'étendre jusqu'à 10 ans, voire 15 ans pour les agriculteurs, sous contrôle du tribunal."},
+  {theme:"Droit commercial", text:"Le groupement d'intérêt économique (GIE) se caractérise notamment par :",
+   options:["Un objet exclusivement lucratif pour lui-même","Une vocation à faciliter ou développer l'activité économique de ses membres, sans but de réaliser des bénéfices pour lui-même","Une responsabilité des membres limitée à leurs apports","L'obligation d'avoir un capital social minimum de 37 000 €"], correct:1,
+   explain:"Le GIE a pour objet de faciliter ou développer l'activité de ses membres ; sa nature est un prolongement de l'activité des membres, non un centre de profit autonome."},
+  {theme:"Droit commercial", text:"Dans une cession de titres de société, la clause de garantie d'actif et de passif a principalement pour objet :",
+   options:["De garantir à l'acquéreur le maintien du chiffre d'affaires futur","De protéger l'acquéreur contre un passif ou une insuffisance d'actif antérieurs à la cession et non révélés dans les comptes de référence","D'organiser le paiement échelonné du prix de cession","De garantir la solvabilité personnelle du cédant à titre perpétuel"], correct:1,
+   explain:"La GAP indemnise l'acquéreur pour des éléments de passif nés avant la cession et découverts postérieurement, non reflétés dans les comptes garantis."},
+  {theme:"Droit commercial", text:"Le capital social minimum requis pour la constitution d'une société anonyme (SA) est de :",
+   options:["1 €","7 500 €","18 000 €","37 000 €"], correct:3,
+   explain:"La SA reste soumise à un capital social minimum de 37 000 €, contrairement à la SARL ou la SAS où le montant est libre."},
+
+  // Droit fiscal (13)
+  {theme:"Droit fiscal", text:"Le taux normal de l'impôt sur les sociétés en France, pour les exercices récents, est de :",
+   options:["15 %","25 %","33,33 %","28 %"], correct:1,
+   explain:"Le taux normal de l'IS est fixé à 25 % (harmonisation depuis 2022, sous réserve des taux réduits PME)."},
+  {theme:"Droit fiscal", text:"La procédure de rectification contradictoire se distingue de la procédure de taxation d'office principalement par :",
+   options:["Le montant du redressement envisagé","Le caractère contradictoire de l'échange préalable avec le contribuable","La nature de l'impôt concerné","L'intervention obligatoire d'un expert-comptable"], correct:1,
+   explain:"La rectification contradictoire implique un débat préalable avec le contribuable, contrairement à la taxation d'office."},
+  {theme:"Droit fiscal", text:"L'abus de droit fiscal (article L. 64 du LPF) suppose notamment que l'acte litigieux ait :",
+   options:["Un objet exclusivement ou principalement fiscal, recherché dans un but exclusivement ou principalement fiscal","Simplement généré une économie d'impôt, quelle qu'en soit la cause","Été signé par un tiers non-résident","Porté sur un montant supérieur à 153 000 €"], correct:0,
+   explain:"L'abus de droit repose sur le critère du but exclusivement ou principalement fiscal recherché par l'acte."},
+  {theme:"Droit fiscal", text:"En matière de TVA, le régime de l'auto-liquidation s'applique notamment :",
+   options:["À toutes les ventes de biens meubles corporels","Aux prestations de services intracommunautaires entre assujettis, dans les conditions prévues par le CGI","Uniquement aux opérations réalisées avec des particuliers","Aux seules opérations immobilières"], correct:1,
+   explain:"L'auto-liquidation s'applique notamment à certaines prestations de services intracommunautaires entre assujettis."},
+  {theme:"Droit fiscal", text:"L'intégration fiscale permet notamment :",
+   options:["La suppression de toute obligation déclarative pour les filiales","La compensation des résultats bénéficiaires et déficitaires des sociétés du groupe pour la détermination du résultat d'ensemble","L'exonération totale d'IS du groupe","La dispense de commissariat aux comptes pour les filiales intégrées"], correct:1,
+   explain:"L'intérêt principal de l'intégration fiscale est la compensation des résultats des sociétés du groupe."},
+  {theme:"Droit fiscal", text:"Le régime des sociétés mères-filiales permet, sous conditions de détention (notamment 5 % du capital pendant 2 ans) :",
+   options:["Une exonération totale et sans réserve des dividendes reçus","Une exonération des dividendes reçus, sous réserve de la réintégration d'une quote-part de frais et charges","Un crédit d'impôt équivalent à l'IS payé par la filiale","La dispense de déclaration des dividendes perçus"], correct:1,
+   explain:"Les dividendes sont exonérés sous réserve de la réintégration d'une quote-part de frais et charges (généralement 5 %) dans le résultat de la société mère."},
+  {theme:"Droit fiscal", text:"Le délai général de reprise de l'administration fiscale en matière d'impôt sur les sociétés expire, en principe :",
+   options:["À la fin de l'exercice concerné","Le 31 décembre de la 3e année suivant celle au titre de laquelle l'imposition est due","Le 31 décembre de la 6e année suivante, systématiquement","Il n'existe aucun délai de prescription"], correct:1,
+   explain:"Le délai de reprise de droit commun est de 3 ans, sous réserve de délais spéciaux allongés en cas d'activité occulte ou de manœuvres frauduleuses."},
+  {theme:"Droit fiscal", text:"Le crédit d'impôt recherche (CIR) est un dispositif fiscal qui :",
+   options:["Exonère totalement l'entreprise d'impôt sur les sociétés","Réduit l'impôt dû à raison de certaines dépenses de recherche et développement engagées par l'entreprise","S'applique uniquement aux entreprises de plus de 5 000 salariés","Remplace intégralement la déduction des charges de personnel de R&D"], correct:1,
+   explain:"Le CIR est un crédit d'impôt calculé sur une assiette de dépenses de R&D éligibles, imputable sur l'IS ou restituable sous conditions."},
+  {theme:"Droit fiscal", text:"Le rescrit fiscal permet à un contribuable :",
+   options:["D'obtenir une remise gracieuse automatique de ses impositions","D'obtenir une prise de position formelle de l'administration sur sa situation, en principe opposable à celle-ci","De suspendre tout contrôle fiscal en cours","De bénéficier d'une exonération permanente de TVA"], correct:1,
+   explain:"Le rescrit sécurise le contribuable en lui donnant une position de l'administration qui lui est, sauf changement de situation, opposable."},
+  {theme:"Droit fiscal", text:"Le contrôle sur pièces se distingue de la vérification de comptabilité en ce que :",
+   options:["Il s'effectue depuis les bureaux de l'administration, sans déplacement chez le contribuable ni débat oral et contradictoire obligatoire","Il ne peut jamais donner lieu à rectification","Il ne concerne que les particuliers","Il est systématiquement suivi d'une procédure pénale"], correct:0,
+   explain:"Le contrôle sur pièces est un examen des déclarations depuis le bureau, sans les garanties propres à la vérification sur place (débat oral et contradictoire notamment)."},
+  {theme:"Droit fiscal", text:"En cas de manquement délibéré établi par l'administration, la majoration applicable aux droits éludés est, en principe, de :",
+   options:["10 %","40 %","80 %","150 %"], correct:1,
+   explain:"Le manquement délibéré (mauvaise foi) est sanctionné par une majoration de 40 %, distincte de la majoration de 80 % applicable aux manœuvres frauduleuses."},
+  {theme:"Droit fiscal", text:"Une société holding est qualifiée d'« animatrice » lorsque, au-delà de la gestion d'un portefeuille de titres, elle :",
+   options:["Se contente de percevoir des dividendes de ses filiales","Participe activement à la conduite de la politique du groupe et au contrôle de ses filiales, en rendant le cas échéant des services spécifiques","Détient exclusivement des participations minoritaires","N'a aucun salarié"], correct:1,
+   explain:"La qualification de holding animatrice, déterminante pour certains régimes de faveur, suppose une implication active dans la gestion et la stratégie du groupe."},
+  {theme:"Droit fiscal", text:"Les plus-values de cession de titres de participation réalisées par une société soumise à l'IS bénéficient, sous conditions de détention, d'une exonération :",
+   options:["Totale et sans aucune réintégration","Sous réserve de la réintégration d'une quote-part de frais et charges (généralement 12 % du montant brut de la plus-value)","Uniquement si la société cédante est une PME","Uniquement en cas de cession à une société du même groupe"], correct:1,
+   explain:"Le régime du long terme sur titres de participation prévoit une quasi-exonération, sous réserve d'une quote-part de frais et charges de 12 % assise sur la plus-value brute."},
+
+  // Droit pénal des affaires (13)
+  {theme:"Droit pénal des affaires", text:"L'abus de biens sociaux suppose notamment un usage des biens ou du crédit de la société :",
+   options:["Conforme à l'intérêt social mais sans autorisation préalable","Contraire à l'intérêt social, à des fins personnelles, dans un but frauduleux, en connaissance de cause","Réalisé exclusivement au profit d'un tiers non-associé","Réalisé uniquement par un salarié non-mandataire social"], correct:1,
+   explain:"L'ABS exige un usage contraire à l'intérêt social, à des fins personnelles, de mauvaise foi."},
+  {theme:"Droit pénal des affaires", text:"Le délit de présentation ou de publication de comptes annuels ne donnant pas une image fidèle suppose :",
+   options:["Une simple erreur comptable, même de bonne foi","Une intention frauduleuse de dissimuler la véritable situation de la société","Uniquement des comptes consolidés","Un préjudice effectivement subi par un tiers"], correct:1,
+   explain:"L'intention frauduleuse est un élément constitutif essentiel ; une simple erreur ne suffit pas à caractériser le délit."},
+  {theme:"Droit pénal des affaires", text:"Le délit de banqueroute peut notamment être caractérisé par :",
+   options:["Le seul fait d'être en cessation des paiements","La tenue d'une comptabilité fictive, incomplète ou irrégulière, en période de cessation des paiements ou y ayant contribué","Le seul retard dans le dépôt des comptes annuels","La perception d'un salaire par le dirigeant"], correct:1,
+   explain:"La comptabilité fictive ou irrégulière en lien avec la cessation des paiements peut caractériser la banqueroute."},
+  {theme:"Droit pénal des affaires", text:"L'article L. 820-7 du Code de commerce sanctionne pénalement le commissaire aux comptes qui :",
+   options:["Refuse de certifier les comptes sans motif","Donne ou confirme des informations mensongères, ou ne révèle pas au procureur les faits délictueux dont il a eu connaissance","Facture des honoraires jugés excessifs","Démissionne en cours de mandat"], correct:1,
+   explain:"L'article L. 820-7 vise les informations mensongères et la non-révélation des faits délictueux."},
+  {theme:"Droit pénal des affaires", text:"Le secret professionnel du commissaire aux comptes :",
+   options:["Est absolu et ne connaît aucune exception","Est levé à l'égard du procureur de la République pour la révélation des faits délictueux et dans certains autres cas prévus par la loi","Ne s'applique qu'aux comptes consolidés","N'existe pas en droit français"], correct:1,
+   explain:"Le secret professionnel connaît des exceptions légales, notamment la révélation des faits délictueux au procureur."},
+  {theme:"Droit pénal des affaires", text:"La corruption dite « privée » (entre personnes de droit privé) suppose notamment :",
+   options:["Le seul fait d'offrir un cadeau de faible valeur à un client","Le fait de proposer ou d'accepter, sans droit, un avantage en vue d'accomplir ou de s'abstenir d'accomplir un acte de sa fonction ou facilité par sa fonction","Une infraction qui ne concerne que les agents publics","Un simple manquement contractuel entre deux sociétés"], correct:1,
+   explain:"La corruption, active ou passive, suppose un pacte entre le corrupteur et le corrompu autour d'un acte lié à la fonction de ce dernier."},
+  {theme:"Droit pénal des affaires", text:"Le délit d'initié suppose notamment :",
+   options:["L'utilisation d'une information privilégiée, non publique, en vue de réaliser ou permettre une opération sur un titre avant que cette information ne soit rendue publique","La simple détention de titres d'une société cotée","La communication publique d'une information financière officielle","Une opération réalisée uniquement par un dirigeant social"], correct:0,
+   explain:"Le délit d'initié repose sur l'exploitation d'une information privilégiée non publique avant sa divulgation au marché."},
+  {theme:"Droit pénal des affaires", text:"Le blanchiment de capitaux consiste notamment à :",
+   options:["Détenir de bonne foi des fonds d'origine licite","Faciliter, par tout moyen, la justification mensongère de l'origine de biens ou de revenus provenant directement ou indirectement d'un crime ou d'un délit","Effectuer un virement bancaire international, quelle qu'en soit la cause","Omettre de déclarer un revenu par simple négligence"], correct:1,
+   explain:"Le blanchiment suppose la connaissance de l'origine frauduleuse des fonds et un acte destiné à en dissimuler ou justifier faussement l'origine."},
+  {theme:"Droit pénal des affaires", text:"Le faux en écriture (notamment comptable) suppose :",
+   options:["Une simple erreur matérielle sans intention","Une altération frauduleuse de la vérité, dans un écrit, de nature à causer un préjudice","Un document nécessairement authentifié par un officier public","L'absence de tout préjudice pour être caractérisé"], correct:1,
+   explain:"Le faux exige une altération frauduleuse de la vérité, dans un support pertinent, susceptible de causer un préjudice à autrui."},
+  {theme:"Droit pénal des affaires", text:"En droit pénal français, la responsabilité pénale des personnes morales :",
+   options:["N'existe pas ; seules les personnes physiques peuvent être pénalement responsables","Est engagée pour les infractions commises, pour leur compte, par leurs organes ou représentants","Exclut toute sanction financière, seules des sanctions symboliques étant possibles","Ne peut jamais se cumuler avec celle des dirigeants personnes physiques"], correct:1,
+   explain:"Les personnes morales peuvent être pénalement responsables des infractions commises pour leur compte par leurs organes ou représentants, cette responsabilité pouvant se cumuler avec celle des personnes physiques."},
+  {theme:"Droit pénal des affaires", text:"Le délit de favoritisme concerne principalement :",
+   options:["L'octroi d'un avantage injustifié dans le cadre de la passation de marchés publics ou délégations de service public, en violation des règles de mise en concurrence","La préférence donnée à un salarié lors d'une promotion interne","Le choix d'un fournisseur par une société privée sans procédure d'appel d'offres","Une pratique exclusivement réservée aux collectivités territoriales"], correct:0,
+   explain:"Le favoritisme sanctionne la violation des règles de publicité et de mise en concurrence dans les marchés publics et assimilés."},
+  {theme:"Droit pénal des affaires", text:"Le recel suppose notamment :",
+   options:["La simple découverte fortuite d'un bien perdu","La dissimulation, la détention ou la transmission d'une chose que l'on sait provenir d'un crime ou d'un délit","Le fait d'être l'auteur principal de l'infraction d'origine","Une infraction qui ne peut jamais concerner des fonds"], correct:1,
+   explain:"Le recel exige la connaissance de l'origine frauduleuse du bien détenu, transmis ou dissimulé."},
+  {theme:"Droit pénal des affaires", text:"Face à la non-révélation de faits délictueux par un commissaire aux comptes, les conséquences possibles relèvent :",
+   options:["Uniquement d'une sanction disciplinaire interne à la profession","D'un cumul possible de responsabilités civile, pénale et disciplinaire","Exclusivement d'une action civile en dommages-intérêts","D'aucune sanction si les comptes ont finalement été certifiés sans réserve"], correct:1,
+   explain:"Le manquement à l'obligation de révélation peut engager cumulativement la responsabilité civile, pénale et disciplinaire du commissaire aux comptes."}
+];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const qNumber = document.getElementById('qNumber');
+const qText = document.getElementById('qText');
+const optionsArea = document.getElementById('optionsArea');
+const sectionTag = document.getElementById('sectionTag');
+const feedback = document.getElementById('feedback');
+const btnNext = document.getElementById('btnNext');
+const btnQuit = document.getElementById('btnQuit');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const quizArea = document.getElementById('quizArea');
+const resultArea = document.getElementById('resultArea');
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  sectionTag.textContent = q.theme;
+  qNumber.textContent = String(current+1).padStart(2,'0');
+  qText.textContent = q.text;
+  optionsArea.innerHTML = '';
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+  btnNext.disabled = true;
+  btnNext.textContent = current === QUESTIONS.length-1 ? 'Voir mon score' : 'Question suivante';
+
+  q.options.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = opt;
+    b.addEventListener('click', () => selectAnswer(idx));
+    optionsArea.appendChild(b);
+  });
+
+  progressFill.style.width = ((current)/QUESTIONS.length*100) + '%';
+  progressLabel.textContent = `Question ${current+1} / ${QUESTIONS.length}`;
+
+  // Si déjà répondu (retour arrière non prévu ici, mais on sécurise)
+  if(answers[current] !== null){
+    lockOptions(answers[current]);
+  }
+}
+
+function selectAnswer(idx){
+  if(answers[current] !== null) return; // déjà répondu
+  answers[current] = idx;
+  lockOptions(idx);
+}
+
+function lockOptions(selectedIdx){
+  const q = QUESTIONS[current];
+  const buttons = optionsArea.querySelectorAll('.opt-btn');
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if(idx === q.correct) b.classList.add('correct');
+    if(idx === selectedIdx && idx !== q.correct) b.classList.add('incorrect');
+    if(idx === selectedIdx) b.classList.add('selected');
+  });
+  feedback.classList.add('show');
+  if(selectedIdx === q.correct){
+    feedback.classList.add('ok');
+    feedback.textContent = '✓ Bonne réponse — ' + q.explain;
+  } else {
+    feedback.classList.add('ko');
+    feedback.textContent = '✗ Réponse incorrecte — ' + q.explain;
+  }
+  btnNext.disabled = false;
+}
+
+btnNext.addEventListener('click', () => {
+  if(current < QUESTIONS.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+btnQuit.addEventListener('click', resetQuiz);
+document.getElementById('btnRestart').addEventListener('click', resetQuiz);
+
+function resetQuiz(){
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  resultArea.classList.add('hidden');
+  quizArea.classList.remove('hidden');
+  renderQuestion();
+}
+
+function showResult(){
+  quizArea.classList.add('hidden');
+  resultArea.classList.remove('hidden');
+
+  let score = 0;
+  const byTheme = {};
+  QUESTIONS.forEach((q, i) => {
+    if(!byTheme[q.theme]) byTheme[q.theme] = {correct:0, total:0};
+    byTheme[q.theme].total++;
+    if(answers[i] === q.correct){
+      score++;
+      byTheme[q.theme].correct++;
+    }
+  });
+
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  document.getElementById('scoreRing').style.setProperty('--pct', pct);
+  document.getElementById('scoreBig').textContent = `${score}/${QUESTIONS.length}`;
+
+  let verdictText = '';
+  if(pct >= 85){
+    verdictText = "Excellent niveau. Les fondamentaux du droit commercial, fiscal et pénal des affaires sont solidement acquis pour l'examen.";
+  } else if(pct >= 65){
+    verdictText = "Bon niveau général. Quelques points restent à consolider avant l'examen final — reportez-vous aux thèmes les moins bien maîtrisés ci-dessous.";
+  } else if(pct >= 40){
+    verdictText = "Niveau intermédiaire. Une révision approfondie est recommandée, en particulier sur les thèmes en retrait ci-dessous.";
+  } else {
+    verdictText = "Le socle de connaissances nécessite un travail de fond avant l'examen. Reprenez chaque thème méthodiquement, textes de loi à l'appui.";
+  }
+  document.getElementById('verdict').textContent = verdictText;
+
+  const breakdown = document.getElementById('breakdown');
+  breakdown.innerHTML = '';
+  Object.keys(byTheme).forEach(theme => {
+    const row = document.createElement('div');
+    row.className = 'breakdown-row';
+    row.innerHTML = `<span class="label">${theme}</span><span class="val">${byTheme[theme].correct} / ${byTheme[theme].total}</span>`;
+    breakdown.appendChild(row);
+  });
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
