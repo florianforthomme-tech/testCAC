@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz — Droit des affaires — Révision CAC</title>
+<title>Quiz — Révision CAFCAC</title>
 <style>
   :root{
     --gold:#CAB67F;
@@ -49,9 +49,9 @@
   .subtitle{
     font-size:13px;
     color:#6b6a63;
+    line-height:1.5;
   }
 
-  /* progress */
   .progress-shell{
     background:var(--white);
     border:1px solid var(--gold-soft);
@@ -193,7 +193,6 @@
   }
   .nav-btn:not(:disabled):hover{transform:translateY(-1px);}
 
-  /* Résultat */
   .result-card{
     text-align:center;
     padding:40px 28px;
@@ -245,6 +244,16 @@
     margin-top:26px;
   }
 
+  .email-note{
+    font-size:12.5px;
+    color:#8a887f;
+    margin-top:18px;
+    line-height:1.5;
+  }
+  #btnResendEmail{
+    margin-top:6px;
+  }
+
   .hidden{display:none;}
 </style>
 </head>
@@ -252,22 +261,22 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">Révision CAFCAC</div>
-    <h1>Quiz — Droit des affaires</h1>
-    <div class="subtitle">Droit commercial · Droit fiscal · Droit pénal des affaires — 40 questions, 1 point chacune</div>
+    <h1>Quiz — Révision commissaire aux comptes</h1>
+    <div class="subtitle">Banque de 200 questions · 5 thèmes (Comptabilité et audit · Droit commercial · Droit fiscal · Droit pénal des affaires · Économie, finance et management)<br>Un tirage aléatoire de 20 questions (4 par thème) est effectué à chaque lancement.</div>
   </header>
 
   <div id="quizArea">
     <div class="progress-shell"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="progress-label" id="progressLabel">Question 1 / 16</div>
+    <div class="progress-label" id="progressLabel">Question 1 / 20</div>
 
     <div class="card">
-      <span class="section-tag" id="sectionTag">Droit commercial</span>
+      <span class="section-tag" id="sectionTag">Thème</span>
       <div class="q-number" id="qNumber">01</div>
       <p class="q-text" id="qText"></p>
       <div class="options" id="optionsArea"></div>
       <div class="feedback" id="feedback"></div>
       <div class="nav-row">
-        <button class="nav-btn ghost" id="btnQuit">Recommencer</button>
+        <button class="nav-btn ghost" id="btnQuit">Nouveau tirage</button>
         <button class="nav-btn primary" id="btnNext" disabled>Question suivante</button>
       </div>
     </div>
@@ -278,148 +287,663 @@
       <div class="section-tag">Résultat</div>
       <div class="score-ring" id="scoreRing">
         <div class="score-ring-inner">
-          <div class="score-big" id="scoreBig">0/16</div>
+          <div class="score-big" id="scoreBig">0/20</div>
           <div class="score-sub">points</div>
         </div>
       </div>
       <div class="verdict" id="verdict"></div>
       <div class="breakdown" id="breakdown"></div>
-      <button class="nav-btn primary restart" id="btnRestart">Refaire le quiz</button>
+      <p class="email-note">Ton client mail devrait s'être ouvert avec le récapitulatif pré-rempli pour <strong>florian.forthomme@gmail.com</strong>. S'il ne s'est pas ouvert, clique ci-dessous.</p>
+      <button class="nav-btn ghost" id="btnResendEmail">Ouvrir l'email récapitulatif</button>
+      <button class="nav-btn primary restart" id="btnRestart">Nouveau tirage (20 questions)</button>
     </div>
   </div>
 </div>
 
 <script>
-const QUESTIONS = [
-  // Droit commercial (14)
-  {theme:"Droit commercial", text:"Le fonds de commerce est constitué d'éléments corporels et incorporels. Lequel des éléments suivants n'en fait PAS partie de plein droit (sauf clause contraire) ?",
-   options:["La clientèle","Le droit au bail","Les immeubles dans lesquels le commerce est exploité","L'enseigne et le nom commercial"], correct:2,
-   explain:"Les immeubles sont exclus du fonds de commerce : ce sont des biens distincts, soumis à leur propre régime."},
-  {theme:"Droit commercial", text:"Dans une SAS, qui fixe librement les conditions de nomination et de révocation du président ?",
-   options:["Le Code de commerce, de manière impérative","Les statuts","L'assemblée générale ordinaire annuelle obligatoirement","Le commissaire aux comptes"], correct:1,
-   explain:"La SAS se caractérise par une grande liberté statutaire, notamment sur la gouvernance."},
-  {theme:"Droit commercial", text:"Quelle procédure collective suppose que le débiteur n'est PAS en état de cessation des paiements ?",
-   options:["Le redressement judiciaire","La liquidation judiciaire","La sauvegarde","Le rétablissement professionnel"], correct:2,
-   explain:"La sauvegarde est ouverte à un débiteur en difficulté mais qui n'est pas encore en cessation des paiements."},
-  {theme:"Droit commercial", text:"Le bail commercial est conclu, sauf exception, pour une durée minimale de :",
-   options:["3 ans","6 ans","9 ans","12 ans"], correct:2,
-   explain:"Le bail commercial classique dit « 3-6-9 » a une durée minimale de 9 ans."},
-  {theme:"Droit commercial", text:"Dans une SARL, la révocation du gérant statutaire pour juste motif nécessite en principe une décision prise :",
-   options:["À l'unanimité des associés","À la majorité des associés représentant plus de la moitié des parts sociales (sauf clause contraire)","Par le seul président du tribunal de commerce","Par le commissaire aux comptes"], correct:1,
-   explain:"Sauf clause statutaire contraire, la majorité requise est celle des associés représentant plus de la moitié des parts sociales."},
-  {theme:"Droit commercial", text:"Le privilège du vendeur de fonds de commerce impayé porte :",
-   options:["Sur l'ensemble du patrimoine de l'acquéreur","Sur les seuls éléments corporels du fonds","Sur les éléments du fonds désignés dans l'acte de vente et publiés","Uniquement sur la clientèle"], correct:2,
-   explain:"Le privilège porte sur les éléments désignés dans l'acte et publiés, non sur la totalité automatique du fonds."},
-  {theme:"Droit commercial", text:"Un acte est réputé acte de commerce par la forme, quelle que soit la qualité de son auteur ou l'objet de l'opération, dans le cas de :",
-   options:["L'achat pour revendre","La lettre de change","Les opérations de banque","Le transport"], correct:1,
-   explain:"La lettre de change est un acte de commerce par la forme, quelles que soient les parties concernées."},
-  {theme:"Droit commercial", text:"Dans une société en nom collectif (SNC), les associés répondent des dettes sociales :",
-   options:["Uniquement à hauteur de leurs apports","Indéfiniment mais non solidairement","Indéfiniment et solidairement sur leur patrimoine personnel","Ils ne répondent jamais des dettes sociales"], correct:2,
-   explain:"La SNC se caractérise par la responsabilité indéfinie et solidaire des associés, tous ayant la qualité de commerçant."},
-  {theme:"Droit commercial", text:"Dans une SARL, la cession de parts sociales à un tiers étranger à la société est en principe soumise à :",
-   options:["Aucune formalité particulière","Un agrément préalable des associés représentant la majorité prévue par la loi ou les statuts","L'accord du seul gérant","Une autorisation du tribunal de commerce"], correct:1,
-   explain:"La cession à un tiers est soumise à agrément (majorité légale ou statutaire plus stricte), contrairement à la cession entre associés, conjoints, ascendants ou descendants, libre sauf clause contraire."},
-  {theme:"Droit commercial", text:"Le nantissement du fonds de commerce peut porter sur :",
-   options:["Le nom commercial, l'enseigne, le droit au bail, la clientèle et le matériel commercial, mais pas sur les marchandises","L'intégralité du stock de marchandises obligatoirement","Les seuls immeubles d'exploitation","Le seul droit au bail"], correct:0,
-   explain:"Le nantissement porte sur les éléments incorporels et le matériel, à l'exclusion des marchandises, sauf dispositions particulières."},
-  {theme:"Droit commercial", text:"La durée maximale d'un plan de redressement judiciaire est, en principe :",
-   options:["3 ans","5 ans","10 ans (15 ans pour les exploitants agricoles)","Illimitée"], correct:2,
-   explain:"Le plan de redressement peut s'étendre jusqu'à 10 ans, voire 15 ans pour les agriculteurs, sous contrôle du tribunal."},
-  {theme:"Droit commercial", text:"Le groupement d'intérêt économique (GIE) se caractérise notamment par :",
-   options:["Un objet exclusivement lucratif pour lui-même","Une vocation à faciliter ou développer l'activité économique de ses membres, sans but de réaliser des bénéfices pour lui-même","Une responsabilité des membres limitée à leurs apports","L'obligation d'avoir un capital social minimum de 37 000 €"], correct:1,
-   explain:"Le GIE a pour objet de faciliter ou développer l'activité de ses membres ; sa nature est un prolongement de l'activité des membres, non un centre de profit autonome."},
-  {theme:"Droit commercial", text:"Dans une cession de titres de société, la clause de garantie d'actif et de passif a principalement pour objet :",
-   options:["De garantir à l'acquéreur le maintien du chiffre d'affaires futur","De protéger l'acquéreur contre un passif ou une insuffisance d'actif antérieurs à la cession et non révélés dans les comptes de référence","D'organiser le paiement échelonné du prix de cession","De garantir la solvabilité personnelle du cédant à titre perpétuel"], correct:1,
-   explain:"La GAP indemnise l'acquéreur pour des éléments de passif nés avant la cession et découverts postérieurement, non reflétés dans les comptes garantis."},
-  {theme:"Droit commercial", text:"Le capital social minimum requis pour la constitution d'une société anonyme (SA) est de :",
-   options:["1 €","7 500 €","18 000 €","37 000 €"], correct:3,
-   explain:"La SA reste soumise à un capital social minimum de 37 000 €, contrairement à la SARL ou la SAS où le montant est libre."},
+/* ============================================================
+   BANQUE DE 200 QUESTIONS — 5 THÈMES x 40 QUESTIONS
+   ============================================================ */
+const QUESTIONS_BANK = [
 
-  // Droit fiscal (13)
-  {theme:"Droit fiscal", text:"Le taux normal de l'impôt sur les sociétés en France, pour les exercices récents, est de :",
-   options:["15 %","25 %","33,33 %","28 %"], correct:1,
-   explain:"Le taux normal de l'IS est fixé à 25 % (harmonisation depuis 2022, sous réserve des taux réduits PME)."},
-  {theme:"Droit fiscal", text:"La procédure de rectification contradictoire se distingue de la procédure de taxation d'office principalement par :",
-   options:["Le montant du redressement envisagé","Le caractère contradictoire de l'échange préalable avec le contribuable","La nature de l'impôt concerné","L'intervention obligatoire d'un expert-comptable"], correct:1,
-   explain:"La rectification contradictoire implique un débat préalable avec le contribuable, contrairement à la taxation d'office."},
-  {theme:"Droit fiscal", text:"L'abus de droit fiscal (article L. 64 du LPF) suppose notamment que l'acte litigieux ait :",
-   options:["Un objet exclusivement ou principalement fiscal, recherché dans un but exclusivement ou principalement fiscal","Simplement généré une économie d'impôt, quelle qu'en soit la cause","Été signé par un tiers non-résident","Porté sur un montant supérieur à 153 000 €"], correct:0,
-   explain:"L'abus de droit repose sur le critère du but exclusivement ou principalement fiscal recherché par l'acte."},
-  {theme:"Droit fiscal", text:"En matière de TVA, le régime de l'auto-liquidation s'applique notamment :",
-   options:["À toutes les ventes de biens meubles corporels","Aux prestations de services intracommunautaires entre assujettis, dans les conditions prévues par le CGI","Uniquement aux opérations réalisées avec des particuliers","Aux seules opérations immobilières"], correct:1,
-   explain:"L'auto-liquidation s'applique notamment à certaines prestations de services intracommunautaires entre assujettis."},
-  {theme:"Droit fiscal", text:"L'intégration fiscale permet notamment :",
-   options:["La suppression de toute obligation déclarative pour les filiales","La compensation des résultats bénéficiaires et déficitaires des sociétés du groupe pour la détermination du résultat d'ensemble","L'exonération totale d'IS du groupe","La dispense de commissariat aux comptes pour les filiales intégrées"], correct:1,
-   explain:"L'intérêt principal de l'intégration fiscale est la compensation des résultats des sociétés du groupe."},
-  {theme:"Droit fiscal", text:"Le régime des sociétés mères-filiales permet, sous conditions de détention (notamment 5 % du capital pendant 2 ans) :",
-   options:["Une exonération totale et sans réserve des dividendes reçus","Une exonération des dividendes reçus, sous réserve de la réintégration d'une quote-part de frais et charges","Un crédit d'impôt équivalent à l'IS payé par la filiale","La dispense de déclaration des dividendes perçus"], correct:1,
-   explain:"Les dividendes sont exonérés sous réserve de la réintégration d'une quote-part de frais et charges (généralement 5 %) dans le résultat de la société mère."},
-  {theme:"Droit fiscal", text:"Le délai général de reprise de l'administration fiscale en matière d'impôt sur les sociétés expire, en principe :",
-   options:["À la fin de l'exercice concerné","Le 31 décembre de la 3e année suivant celle au titre de laquelle l'imposition est due","Le 31 décembre de la 6e année suivante, systématiquement","Il n'existe aucun délai de prescription"], correct:1,
-   explain:"Le délai de reprise de droit commun est de 3 ans, sous réserve de délais spéciaux allongés en cas d'activité occulte ou de manœuvres frauduleuses."},
-  {theme:"Droit fiscal", text:"Le crédit d'impôt recherche (CIR) est un dispositif fiscal qui :",
-   options:["Exonère totalement l'entreprise d'impôt sur les sociétés","Réduit l'impôt dû à raison de certaines dépenses de recherche et développement engagées par l'entreprise","S'applique uniquement aux entreprises de plus de 5 000 salariés","Remplace intégralement la déduction des charges de personnel de R&D"], correct:1,
-   explain:"Le CIR est un crédit d'impôt calculé sur une assiette de dépenses de R&D éligibles, imputable sur l'IS ou restituable sous conditions."},
-  {theme:"Droit fiscal", text:"Le rescrit fiscal permet à un contribuable :",
-   options:["D'obtenir une remise gracieuse automatique de ses impositions","D'obtenir une prise de position formelle de l'administration sur sa situation, en principe opposable à celle-ci","De suspendre tout contrôle fiscal en cours","De bénéficier d'une exonération permanente de TVA"], correct:1,
-   explain:"Le rescrit sécurise le contribuable en lui donnant une position de l'administration qui lui est, sauf changement de situation, opposable."},
-  {theme:"Droit fiscal", text:"Le contrôle sur pièces se distingue de la vérification de comptabilité en ce que :",
-   options:["Il s'effectue depuis les bureaux de l'administration, sans déplacement chez le contribuable ni débat oral et contradictoire obligatoire","Il ne peut jamais donner lieu à rectification","Il ne concerne que les particuliers","Il est systématiquement suivi d'une procédure pénale"], correct:0,
-   explain:"Le contrôle sur pièces est un examen des déclarations depuis le bureau, sans les garanties propres à la vérification sur place (débat oral et contradictoire notamment)."},
-  {theme:"Droit fiscal", text:"En cas de manquement délibéré établi par l'administration, la majoration applicable aux droits éludés est, en principe, de :",
-   options:["10 %","40 %","80 %","150 %"], correct:1,
-   explain:"Le manquement délibéré (mauvaise foi) est sanctionné par une majoration de 40 %, distincte de la majoration de 80 % applicable aux manœuvres frauduleuses."},
-  {theme:"Droit fiscal", text:"Une société holding est qualifiée d'« animatrice » lorsque, au-delà de la gestion d'un portefeuille de titres, elle :",
-   options:["Se contente de percevoir des dividendes de ses filiales","Participe activement à la conduite de la politique du groupe et au contrôle de ses filiales, en rendant le cas échéant des services spécifiques","Détient exclusivement des participations minoritaires","N'a aucun salarié"], correct:1,
-   explain:"La qualification de holding animatrice, déterminante pour certains régimes de faveur, suppose une implication active dans la gestion et la stratégie du groupe."},
-  {theme:"Droit fiscal", text:"Les plus-values de cession de titres de participation réalisées par une société soumise à l'IS bénéficient, sous conditions de détention, d'une exonération :",
-   options:["Totale et sans aucune réintégration","Sous réserve de la réintégration d'une quote-part de frais et charges (généralement 12 % du montant brut de la plus-value)","Uniquement si la société cédante est une PME","Uniquement en cas de cession à une société du même groupe"], correct:1,
-   explain:"Le régime du long terme sur titres de participation prévoit une quasi-exonération, sous réserve d'une quote-part de frais et charges de 12 % assise sur la plus-value brute."},
+/* ---------------- DROIT COMMERCIAL DES AFFAIRES (40) ---------------- */
+{theme:"Droit commercial des affaires", text:"Le fonds de commerce est constitué d'éléments corporels et incorporels. Lequel des éléments suivants n'en fait PAS partie de plein droit (sauf clause contraire) ?",
+ options:["La clientèle","Le droit au bail","Les immeubles dans lesquels le commerce est exploité","L'enseigne et le nom commercial"], correct:2,
+ explain:"Les immeubles sont exclus du fonds de commerce : ce sont des biens distincts, soumis à leur propre régime."},
+{theme:"Droit commercial des affaires", text:"Dans une SAS, qui fixe librement les conditions de nomination et de révocation du président ?",
+ options:["Le Code de commerce, de manière impérative","Les statuts","L'assemblée générale ordinaire annuelle obligatoirement","Le commissaire aux comptes"], correct:1,
+ explain:"La SAS se caractérise par une grande liberté statutaire, notamment sur la gouvernance."},
+{theme:"Droit commercial des affaires", text:"Quelle procédure collective suppose que le débiteur n'est PAS en état de cessation des paiements ?",
+ options:["Le redressement judiciaire","La liquidation judiciaire","La sauvegarde","Le rétablissement professionnel"], correct:2,
+ explain:"La sauvegarde est ouverte à un débiteur en difficulté mais qui n'est pas encore en cessation des paiements."},
+{theme:"Droit commercial des affaires", text:"Le bail commercial est conclu, sauf exception, pour une durée minimale de :",
+ options:["3 ans","6 ans","9 ans","12 ans"], correct:2,
+ explain:"Le bail commercial classique dit « 3-6-9 » a une durée minimale de 9 ans."},
+{theme:"Droit commercial des affaires", text:"Dans une SARL, la révocation du gérant statutaire pour juste motif nécessite en principe une décision prise :",
+ options:["À l'unanimité des associés","À la majorité des associés représentant plus de la moitié des parts sociales (sauf clause contraire)","Par le seul président du tribunal de commerce","Par le commissaire aux comptes"], correct:1,
+ explain:"Sauf clause statutaire contraire, la majorité requise est celle des associés représentant plus de la moitié des parts sociales."},
+{theme:"Droit commercial des affaires", text:"Le privilège du vendeur de fonds de commerce impayé porte :",
+ options:["Sur l'ensemble du patrimoine de l'acquéreur","Sur les seuls éléments corporels du fonds","Sur les éléments du fonds désignés dans l'acte de vente et publiés","Uniquement sur la clientèle"], correct:2,
+ explain:"Le privilège porte sur les éléments désignés dans l'acte et publiés, non sur la totalité automatique du fonds."},
+{theme:"Droit commercial des affaires", text:"Un acte est réputé acte de commerce par la forme, quelle que soit la qualité de son auteur ou l'objet de l'opération, dans le cas de :",
+ options:["L'achat pour revendre","La lettre de change","Les opérations de banque","Le transport"], correct:1,
+ explain:"La lettre de change est un acte de commerce par la forme, quelles que soient les parties concernées."},
+{theme:"Droit commercial des affaires", text:"Dans une société en nom collectif (SNC), les associés répondent des dettes sociales :",
+ options:["Uniquement à hauteur de leurs apports","Indéfiniment mais non solidairement","Indéfiniment et solidairement sur leur patrimoine personnel","Ils ne répondent jamais des dettes sociales"], correct:2,
+ explain:"La SNC se caractérise par la responsabilité indéfinie et solidaire des associés, tous ayant la qualité de commerçant."},
+{theme:"Droit commercial des affaires", text:"Dans une SARL, la cession de parts sociales à un tiers étranger à la société est en principe soumise à :",
+ options:["Aucune formalité particulière","Un agrément préalable des associés représentant la majorité prévue par la loi ou les statuts","L'accord du seul gérant","Une autorisation du tribunal de commerce"], correct:1,
+ explain:"La cession à un tiers est soumise à agrément (majorité légale ou statutaire plus stricte), contrairement à la cession entre associés, conjoints, ascendants ou descendants, libre sauf clause contraire."},
+{theme:"Droit commercial des affaires", text:"Le nantissement du fonds de commerce peut porter sur :",
+ options:["Le nom commercial, l'enseigne, le droit au bail, la clientèle et le matériel commercial, mais pas sur les marchandises","L'intégralité du stock de marchandises obligatoirement","Les seuls immeubles d'exploitation","Le seul droit au bail"], correct:0,
+ explain:"Le nantissement porte sur les éléments incorporels et le matériel, à l'exclusion des marchandises, sauf dispositions particulières."},
+{theme:"Droit commercial des affaires", text:"La durée maximale d'un plan de redressement judiciaire est, en principe :",
+ options:["3 ans","5 ans","10 ans (15 ans pour les exploitants agricoles)","Illimitée"], correct:2,
+ explain:"Le plan de redressement peut s'étendre jusqu'à 10 ans, voire 15 ans pour les agriculteurs, sous contrôle du tribunal."},
+{theme:"Droit commercial des affaires", text:"Le groupement d'intérêt économique (GIE) se caractérise notamment par :",
+ options:["Un objet exclusivement lucratif pour lui-même","Une vocation à faciliter ou développer l'activité économique de ses membres, sans but de réaliser des bénéfices pour lui-même","Une responsabilité des membres limitée à leurs apports","L'obligation d'avoir un capital social minimum de 37 000 €"], correct:1,
+ explain:"Le GIE a pour objet de faciliter ou développer l'activité de ses membres ; sa nature est un prolongement de l'activité des membres, non un centre de profit autonome."},
+{theme:"Droit commercial des affaires", text:"Dans une cession de titres de société, la clause de garantie d'actif et de passif a principalement pour objet :",
+ options:["De garantir à l'acquéreur le maintien du chiffre d'affaires futur","De protéger l'acquéreur contre un passif ou une insuffisance d'actif antérieurs à la cession et non révélés dans les comptes de référence","D'organiser le paiement échelonné du prix de cession","De garantir la solvabilité personnelle du cédant à titre perpétuel"], correct:1,
+ explain:"La GAP indemnise l'acquéreur pour des éléments de passif nés avant la cession et découverts postérieurement, non reflétés dans les comptes garantis."},
+{theme:"Droit commercial des affaires", text:"Le capital social minimum requis pour la constitution d'une société anonyme (SA) est de :",
+ options:["1 €","7 500 €","18 000 €","37 000 €"], correct:3,
+ explain:"La SA reste soumise à un capital social minimum de 37 000 €, contrairement à la SARL ou la SAS où le montant est libre."},
+{theme:"Droit commercial des affaires", text:"Depuis la loi PACTE, le nombre minimum d'actionnaires requis pour constituer une société anonyme (SA) non cotée est de :",
+ options:["1","2","5","7"], correct:1,
+ explain:"La loi PACTE a abaissé le seuil à 2 actionnaires minimum pour les SA non cotées (contre 7 auparavant)."},
+{theme:"Droit commercial des affaires", text:"La distinction entre société civile et société commerciale repose principalement sur :",
+ options:["Le montant du capital social","La forme sociale adoptée et/ou la nature commerciale de l'objet social","Le nombre de salariés employés","La nationalité des associés"], correct:1,
+ explain:"Une société est commerciale par sa forme (SARL, SA, SAS, SNC...) ou par son objet ; à défaut, elle relève du régime civil."},
+{theme:"Droit commercial des affaires", text:"Dans une SARL, la désignation d'un commissaire aux apports pour évaluer un apport en nature peut être écartée par les associés, à l'unanimité, lorsque :",
+ options:["L'apport dépasse 500 000 €","Aucun apporteur en nature n'excède 30 000 € et la valeur totale des apports en nature n'excède pas la moitié du capital social","La société est cotée en bourse","Le gérant est également l'apporteur"], correct:1,
+ explain:"Ces deux conditions cumulatives permettent, dans une SARL, de se passer d'un commissaire aux apports par décision unanime des associés."},
+{theme:"Droit commercial des affaires", text:"Pour être valable, une clause de non-concurrence imposée à un salarié doit notamment :",
+ options:["Être illimitée dans le temps pour être efficace","Être limitée dans le temps et l'espace, proportionnée aux intérêts de l'entreprise et assortie d'une contrepartie financière","Ne jamais donner lieu à contrepartie financière","S'appliquer uniquement aux cadres dirigeants"], correct:1,
+ explain:"La jurisprudence exige un encadrement dans le temps et l'espace, une proportionnalité et une contrepartie financière pour le salarié."},
+{theme:"Droit commercial des affaires", text:"Depuis la réforme du droit des sûretés (ordonnance de 2021), l'engagement de caution d'une personne physique envers un créancier professionnel doit notamment :",
+ options:["Être nécessairement authentifié par un notaire dans tous les cas","Comporter une mention exprimant de façon claire la portée de l'engagement, sans formalisme sacramentel imposé par la loi elle-même","Ne jamais mentionner le montant garanti","Être systématiquement plafonné à 10 000 €"], correct:1,
+ explain:"La réforme a assoupli le formalisme antérieur, tout en maintenant une exigence de mention permettant à la caution de mesurer la portée de son engagement."},
+{theme:"Droit commercial des affaires", text:"L'immatriculation au Registre du Commerce et des Sociétés (RCS) a notamment pour effet :",
+ options:["De conférer la personnalité morale à une société et de rendre certains actes opposables aux tiers","De dispenser la société de toute obligation comptable","D'exonérer les dirigeants de toute responsabilité civile","De transformer automatiquement la société en société cotée"], correct:0,
+ explain:"L'immatriculation au RCS confère la personnalité morale à la société et assure l'opposabilité de certaines informations aux tiers."},
+{theme:"Droit commercial des affaires", text:"Dans une société en commandite simple, les associés commanditaires répondent des dettes sociales :",
+ options:["Indéfiniment et solidairement, comme les commandités","Dans la limite de leurs apports","Ils ne peuvent jamais être associés d'une commandite","Uniquement s'ils exercent un acte de gestion"], correct:1,
+ explain:"Les commanditaires ont une responsabilité limitée à leurs apports, à la différence des commandités, responsables indéfiniment et solidairement."},
+{theme:"Droit commercial des affaires", text:"Le billet à ordre se définit comme :",
+ options:["Un titre par lequel un tiers ordonne à un débiteur de payer une somme à un bénéficiaire","Un engagement par lequel le souscripteur s'oblige lui-même à payer une somme déterminée à une échéance fixée","Un contrat de vente à tempérament","Un acte exclusivement utilisé entre banques"], correct:1,
+ explain:"À la différence de la lettre de change (ordre donné à un tiers), le billet à ordre est la promesse du souscripteur lui-même de payer."},
+{theme:"Droit commercial des affaires", text:"La procédure de conciliation, prévue par le Code de commerce, se caractérise par :",
+ options:["Son caractère public et systématiquement médiatisé","Son caractère amiable et confidentiel, ouverte avant la cessation des paiements ou dans les 45 jours suivant celle-ci","L'obligation de dessaisir immédiatement le dirigeant de ses pouvoirs","La nomination automatique d'un liquidateur"], correct:1,
+ explain:"La conciliation vise, de manière confidentielle, à trouver un accord amiable avec les créanciers, dans une fenêtre temporelle encadrée par rapport à la cessation des paiements."},
+{theme:"Droit commercial des affaires", text:"L'hypothèque conventionnelle se définit comme une sûreté :",
+ options:["Réelle, portant sur un immeuble, consentie sans dépossession du débiteur","Personnelle, engageant un tiers garant","Mobilière, nécessitant la remise du bien au créancier","Exclusivement applicable aux créances commerciales"], correct:0,
+ explain:"L'hypothèque est une sûreté réelle immobilière qui n'emporte pas dépossession : le débiteur conserve l'usage du bien."},
+{theme:"Droit commercial des affaires", text:"Juridiquement, les sommes inscrites en compte courant d'associé correspondent à :",
+ options:["Un apport en capital, augmentant automatiquement le capital social","Un prêt consenti par l'associé à la société, remboursable selon les modalités convenues","Une libéralité définitivement acquise à la société","Une créance qui ne peut jamais porter intérêt"], correct:1,
+ explain:"Le compte courant d'associé s'analyse en un prêt de l'associé à la société, distinct du capital social, remboursable selon les conditions fixées."},
+{theme:"Droit commercial des affaires", text:"La loi dite « Hamon » impose, sauf exceptions, une obligation d'information préalable des salariés en cas de :",
+ options:["Simple changement de gérant sans cession","Cession d'un fonds de commerce ou de la majorité des parts/actions d'une PME, afin de leur permettre de présenter une offre de rachat","Recrutement d'un nouveau salarié","Modification du règlement intérieur"], correct:1,
+ explain:"Ce dispositif vise à informer les salariés en amont d'une cession pour leur permettre, s'ils le souhaitent, de présenter une offre de reprise."},
+{theme:"Droit commercial des affaires", text:"Le dirigeant d'une société en état de cessation des paiements doit, sauf ouverture d'une procédure de conciliation, en faire la déclaration au tribunal dans un délai de :",
+ options:["8 jours","45 jours","3 mois","1 an"], correct:1,
+ explain:"Le délai légal de déclaration de cessation des paiements (dépôt de bilan) est de 45 jours."},
+{theme:"Droit commercial des affaires", text:"Le contrat de location-gérance d'un fonds de commerce permet :",
+ options:["Au locataire-gérant de devenir immédiatement propriétaire du fonds","À un exploitant d'exploiter un fonds de commerce moyennant une redevance, sans en être propriétaire","Au bailleur de se décharger de toute obligation fiscale","La vente automatique du fonds à l'issue du contrat"], correct:1,
+ explain:"La location-gérance dissocie la propriété du fonds (restant au bailleur) de son exploitation, confiée au locataire-gérant contre redevance."},
+{theme:"Droit commercial des affaires", text:"Une SASU se caractérise par :",
+ options:["L'obligation d'avoir au moins deux associés","Un associé unique, personne physique ou morale, avec les mêmes règles de fonctionnement qu'une SAS","L'interdiction de toute transformation ultérieure en SAS pluripersonnelle","Un capital social minimum obligatoire de 37 000 €"], correct:1,
+ explain:"La SASU est une SAS à associé unique ; elle obéit largement aux mêmes règles souples que la SAS classique."},
+{theme:"Droit commercial des affaires", text:"Les actions de préférence permettent notamment :",
+ options:["D'attribuer des droits particuliers (financiers, politiques...) à certains actionnaires, pouvant inclure la suppression du droit de vote","D'imposer à tous les actionnaires les mêmes droits sans exception possible","De transformer automatiquement la société en société cotée","D'annuler le capital social existant"], correct:0,
+ explain:"Les actions de préférence permettent d'aménager des droits spécifiques, financiers ou politiques, y compris en supprimant le droit de vote dans certaines limites."},
+{theme:"Droit commercial des affaires", text:"Le pacte d'actionnaires se distingue des statuts en ce qu'il :",
+ options:["A automatiquement la même force obligatoire à l'égard des tiers que les statuts","Est un contrat extra-statutaire, en principe confidentiel, opposable seulement entre ses signataires","Doit obligatoirement être publié au greffe","Ne peut jamais porter sur les modalités de cession de titres"], correct:1,
+ explain:"Le pacte d'actionnaires est un accord de nature contractuelle, distinct des statuts, dont l'opposabilité est en principe limitée à ses signataires."},
+{theme:"Droit commercial des affaires", text:"À la différence du commissaire aux apports, le commissaire à la transformation a pour mission :",
+ options:["D'évaluer les apports en nature lors d'une augmentation de capital","D'attester que les capitaux propres sont au moins égaux au capital social lors d'une transformation de forme sociale","De certifier les comptes annuels","De remplacer le commissaire aux comptes en cas d'absence"], correct:1,
+ explain:"Le commissaire à la transformation intervient spécifiquement pour attester la suffisance des capitaux propres lors d'un changement de forme sociale."},
+{theme:"Droit commercial des affaires", text:"L'assemblée générale extraordinaire (AGE) d'une société est en principe seule compétente pour :",
+ options:["Approuver les comptes annuels","Modifier les statuts de la société","Nommer le commissaire aux comptes titulaire","Distribuer les dividendes"], correct:1,
+ explain:"La modification des statuts relève, en principe, de la compétence exclusive de l'assemblée générale extraordinaire."},
+{theme:"Droit commercial des affaires", text:"Une clause de préemption insérée dans les statuts ou un pacte d'actionnaires a pour objet :",
+ options:["D'interdire toute cession de titres","D'obliger un associé cédant à proposer prioritairement ses titres aux autres associés avant tout tiers","De fixer automatiquement le prix de cession des titres","De dispenser de tout agrément"], correct:1,
+ explain:"La clause de préemption organise un droit de priorité au bénéfice des associés en place avant toute cession à un tiers."},
+{theme:"Droit commercial des affaires", text:"La qualité de « société à mission », introduite par la loi PACTE, suppose notamment :",
+ options:["La suppression de tout objet social lucratif","L'inscription dans les statuts d'une raison d'être et d'objectifs sociaux/environnementaux, contrôlés par un comité de mission","L'obligation d'être cotée en bourse","La transformation automatique en association"], correct:1,
+ explain:"La société à mission complète son objet social par une raison d'être et des engagements sociétaux, suivis par un comité de mission dédié."},
+{theme:"Droit commercial des affaires", text:"La procédure de rétablissement professionnel, réservée aux petites entreprises, suppose notamment :",
+ options:["Un actif supérieur à 1 million d'euros","L'absence de salarié et un actif déclaré inférieur à un seuil réglementaire, sans procédure collective antérieure récente","La présence obligatoire d'au moins 10 salariés","Une cotation en bourse de l'entreprise"], correct:1,
+ explain:"Ce dispositif simplifié et rapide s'adresse aux très petites entreprises sans salarié, sous conditions d'actif et d'absence d'antécédents proches."},
+{theme:"Droit commercial des affaires", text:"Le warrant, en droit commercial, correspond à :",
+ options:["Un titre représentatif du nantissement de marchandises déposées en magasin général, permettant sa transmission par endossement","Un contrat de bail commercial spécifique","Une variété d'action de préférence","Un mode particulier de liquidation judiciaire"], correct:0,
+ explain:"Le warrant matérialise le nantissement de marchandises entreposées, permettant leur mobilisation comme garantie tout en restant transmissible."},
+{theme:"Droit commercial des affaires", text:"À la différence de la clause de préemption, la clause d'agrément a pour effet :",
+ options:["D'obliger le cédant à proposer ses titres en priorité aux associés existants","De soumettre l'entrée d'un tiers dans la société à l'accord préalable des associés ou d'un organe désigné","D'interdire toute cession de titres, sans exception","De fixer un prix plancher pour toute cession"], correct:1,
+ explain:"La clause d'agrément conditionne l'entrée d'un nouvel associé à un accord préalable, tandis que la préemption organise une priorité de rachat par les associés en place."},
+{theme:"Droit commercial des affaires", text:"Une réduction de capital non motivée par des pertes ouvre en principe aux créanciers :",
+ options:["Aucun droit particulier","Un droit d'opposition dans un délai déterminé, destiné à protéger leurs intérêts","Le droit de dissoudre immédiatement la société","Un droit de vote automatique à l'assemblée"], correct:1,
+ explain:"Ce formalisme protège les créanciers sociaux, dont le gage général sur le patrimoine social pourrait être affecté par la réduction de capital."},
+{theme:"Droit commercial des affaires", text:"La transformation régulière d'une société (par exemple de SARL en SAS) a pour effet :",
+ options:["De créer une personne morale nouvelle, distincte de la précédente","De donner naissance à une nouvelle personne morale, avec dissolution automatique de l'ancienne","De maintenir la personnalité morale de la société, sans création d'un être moral nouveau","D'entraîner systématiquement la liquidation de la société"], correct:2,
+ explain:"La transformation régulière n'affecte pas la personnalité morale de la société, qui se poursuit sous une forme sociale différente."},
 
-  // Droit pénal des affaires (13)
-  {theme:"Droit pénal des affaires", text:"L'abus de biens sociaux suppose notamment un usage des biens ou du crédit de la société :",
-   options:["Conforme à l'intérêt social mais sans autorisation préalable","Contraire à l'intérêt social, à des fins personnelles, dans un but frauduleux, en connaissance de cause","Réalisé exclusivement au profit d'un tiers non-associé","Réalisé uniquement par un salarié non-mandataire social"], correct:1,
-   explain:"L'ABS exige un usage contraire à l'intérêt social, à des fins personnelles, de mauvaise foi."},
-  {theme:"Droit pénal des affaires", text:"Le délit de présentation ou de publication de comptes annuels ne donnant pas une image fidèle suppose :",
-   options:["Une simple erreur comptable, même de bonne foi","Une intention frauduleuse de dissimuler la véritable situation de la société","Uniquement des comptes consolidés","Un préjudice effectivement subi par un tiers"], correct:1,
-   explain:"L'intention frauduleuse est un élément constitutif essentiel ; une simple erreur ne suffit pas à caractériser le délit."},
-  {theme:"Droit pénal des affaires", text:"Le délit de banqueroute peut notamment être caractérisé par :",
-   options:["Le seul fait d'être en cessation des paiements","La tenue d'une comptabilité fictive, incomplète ou irrégulière, en période de cessation des paiements ou y ayant contribué","Le seul retard dans le dépôt des comptes annuels","La perception d'un salaire par le dirigeant"], correct:1,
-   explain:"La comptabilité fictive ou irrégulière en lien avec la cessation des paiements peut caractériser la banqueroute."},
-  {theme:"Droit pénal des affaires", text:"L'article L. 820-7 du Code de commerce sanctionne pénalement le commissaire aux comptes qui :",
-   options:["Refuse de certifier les comptes sans motif","Donne ou confirme des informations mensongères, ou ne révèle pas au procureur les faits délictueux dont il a eu connaissance","Facture des honoraires jugés excessifs","Démissionne en cours de mandat"], correct:1,
-   explain:"L'article L. 820-7 vise les informations mensongères et la non-révélation des faits délictueux."},
-  {theme:"Droit pénal des affaires", text:"Le secret professionnel du commissaire aux comptes :",
-   options:["Est absolu et ne connaît aucune exception","Est levé à l'égard du procureur de la République pour la révélation des faits délictueux et dans certains autres cas prévus par la loi","Ne s'applique qu'aux comptes consolidés","N'existe pas en droit français"], correct:1,
-   explain:"Le secret professionnel connaît des exceptions légales, notamment la révélation des faits délictueux au procureur."},
-  {theme:"Droit pénal des affaires", text:"La corruption dite « privée » (entre personnes de droit privé) suppose notamment :",
-   options:["Le seul fait d'offrir un cadeau de faible valeur à un client","Le fait de proposer ou d'accepter, sans droit, un avantage en vue d'accomplir ou de s'abstenir d'accomplir un acte de sa fonction ou facilité par sa fonction","Une infraction qui ne concerne que les agents publics","Un simple manquement contractuel entre deux sociétés"], correct:1,
-   explain:"La corruption, active ou passive, suppose un pacte entre le corrupteur et le corrompu autour d'un acte lié à la fonction de ce dernier."},
-  {theme:"Droit pénal des affaires", text:"Le délit d'initié suppose notamment :",
-   options:["L'utilisation d'une information privilégiée, non publique, en vue de réaliser ou permettre une opération sur un titre avant que cette information ne soit rendue publique","La simple détention de titres d'une société cotée","La communication publique d'une information financière officielle","Une opération réalisée uniquement par un dirigeant social"], correct:0,
-   explain:"Le délit d'initié repose sur l'exploitation d'une information privilégiée non publique avant sa divulgation au marché."},
-  {theme:"Droit pénal des affaires", text:"Le blanchiment de capitaux consiste notamment à :",
-   options:["Détenir de bonne foi des fonds d'origine licite","Faciliter, par tout moyen, la justification mensongère de l'origine de biens ou de revenus provenant directement ou indirectement d'un crime ou d'un délit","Effectuer un virement bancaire international, quelle qu'en soit la cause","Omettre de déclarer un revenu par simple négligence"], correct:1,
-   explain:"Le blanchiment suppose la connaissance de l'origine frauduleuse des fonds et un acte destiné à en dissimuler ou justifier faussement l'origine."},
-  {theme:"Droit pénal des affaires", text:"Le faux en écriture (notamment comptable) suppose :",
-   options:["Une simple erreur matérielle sans intention","Une altération frauduleuse de la vérité, dans un écrit, de nature à causer un préjudice","Un document nécessairement authentifié par un officier public","L'absence de tout préjudice pour être caractérisé"], correct:1,
-   explain:"Le faux exige une altération frauduleuse de la vérité, dans un support pertinent, susceptible de causer un préjudice à autrui."},
-  {theme:"Droit pénal des affaires", text:"En droit pénal français, la responsabilité pénale des personnes morales :",
-   options:["N'existe pas ; seules les personnes physiques peuvent être pénalement responsables","Est engagée pour les infractions commises, pour leur compte, par leurs organes ou représentants","Exclut toute sanction financière, seules des sanctions symboliques étant possibles","Ne peut jamais se cumuler avec celle des dirigeants personnes physiques"], correct:1,
-   explain:"Les personnes morales peuvent être pénalement responsables des infractions commises pour leur compte par leurs organes ou représentants, cette responsabilité pouvant se cumuler avec celle des personnes physiques."},
-  {theme:"Droit pénal des affaires", text:"Le délit de favoritisme concerne principalement :",
-   options:["L'octroi d'un avantage injustifié dans le cadre de la passation de marchés publics ou délégations de service public, en violation des règles de mise en concurrence","La préférence donnée à un salarié lors d'une promotion interne","Le choix d'un fournisseur par une société privée sans procédure d'appel d'offres","Une pratique exclusivement réservée aux collectivités territoriales"], correct:0,
-   explain:"Le favoritisme sanctionne la violation des règles de publicité et de mise en concurrence dans les marchés publics et assimilés."},
-  {theme:"Droit pénal des affaires", text:"Le recel suppose notamment :",
-   options:["La simple découverte fortuite d'un bien perdu","La dissimulation, la détention ou la transmission d'une chose que l'on sait provenir d'un crime ou d'un délit","Le fait d'être l'auteur principal de l'infraction d'origine","Une infraction qui ne peut jamais concerner des fonds"], correct:1,
-   explain:"Le recel exige la connaissance de l'origine frauduleuse du bien détenu, transmis ou dissimulé."},
-  {theme:"Droit pénal des affaires", text:"Face à la non-révélation de faits délictueux par un commissaire aux comptes, les conséquences possibles relèvent :",
-   options:["Uniquement d'une sanction disciplinaire interne à la profession","D'un cumul possible de responsabilités civile, pénale et disciplinaire","Exclusivement d'une action civile en dommages-intérêts","D'aucune sanction si les comptes ont finalement été certifiés sans réserve"], correct:1,
-   explain:"Le manquement à l'obligation de révélation peut engager cumulativement la responsabilité civile, pénale et disciplinaire du commissaire aux comptes."}
+/* ---------------- DROIT FISCAL DES AFFAIRES (40) ---------------- */
+{theme:"Droit fiscal des affaires", text:"Le taux normal de l'impôt sur les sociétés en France, pour les exercices récents, est de :",
+ options:["15 %","25 %","33,33 %","28 %"], correct:1,
+ explain:"Le taux normal de l'IS est fixé à 25 % (harmonisation depuis 2022, sous réserve des taux réduits PME)."},
+{theme:"Droit fiscal des affaires", text:"La procédure de rectification contradictoire se distingue de la procédure de taxation d'office principalement par :",
+ options:["Le montant du redressement envisagé","Le caractère contradictoire de l'échange préalable avec le contribuable","La nature de l'impôt concerné","L'intervention obligatoire d'un expert-comptable"], correct:1,
+ explain:"La rectification contradictoire implique un débat préalable avec le contribuable, contrairement à la taxation d'office."},
+{theme:"Droit fiscal des affaires", text:"L'abus de droit fiscal (article L. 64 du LPF) suppose notamment que l'acte litigieux ait :",
+ options:["Un objet exclusivement ou principalement fiscal, recherché dans un but exclusivement ou principalement fiscal","Simplement généré une économie d'impôt, quelle qu'en soit la cause","Été signé par un tiers non-résident","Porté sur un montant supérieur à 153 000 €"], correct:0,
+ explain:"L'abus de droit repose sur le critère du but exclusivement ou principalement fiscal recherché par l'acte."},
+{theme:"Droit fiscal des affaires", text:"En matière de TVA, le régime de l'auto-liquidation s'applique notamment :",
+ options:["À toutes les ventes de biens meubles corporels","Aux prestations de services intracommunautaires entre assujettis, dans les conditions prévues par le CGI","Uniquement aux opérations réalisées avec des particuliers","Aux seules opérations immobilières"], correct:1,
+ explain:"L'auto-liquidation s'applique notamment à certaines prestations de services intracommunautaires entre assujettis."},
+{theme:"Droit fiscal des affaires", text:"L'intégration fiscale permet notamment :",
+ options:["La suppression de toute obligation déclarative pour les filiales","La compensation des résultats bénéficiaires et déficitaires des sociétés du groupe pour la détermination du résultat d'ensemble","L'exonération totale d'IS du groupe","La dispense de commissariat aux comptes pour les filiales intégrées"], correct:1,
+ explain:"L'intérêt principal de l'intégration fiscale est la compensation des résultats des sociétés du groupe."},
+{theme:"Droit fiscal des affaires", text:"Le régime des sociétés mères-filiales permet, sous conditions de détention (notamment 5 % du capital pendant 2 ans) :",
+ options:["Une exonération totale et sans réserve des dividendes reçus","Une exonération des dividendes reçus, sous réserve de la réintégration d'une quote-part de frais et charges","Un crédit d'impôt équivalent à l'IS payé par la filiale","La dispense de déclaration des dividendes perçus"], correct:1,
+ explain:"Les dividendes sont exonérés sous réserve de la réintégration d'une quote-part de frais et charges (généralement 5 %) dans le résultat de la société mère."},
+{theme:"Droit fiscal des affaires", text:"Le délai général de reprise de l'administration fiscale en matière d'impôt sur les sociétés expire, en principe :",
+ options:["À la fin de l'exercice concerné","Le 31 décembre de la 3e année suivant celle au titre de laquelle l'imposition est due","Le 31 décembre de la 6e année suivante, systématiquement","Il n'existe aucun délai de prescription"], correct:1,
+ explain:"Le délai de reprise de droit commun est de 3 ans, sous réserve de délais spéciaux allongés en cas d'activité occulte ou de manœuvres frauduleuses."},
+{theme:"Droit fiscal des affaires", text:"Le crédit d'impôt recherche (CIR) est un dispositif fiscal qui :",
+ options:["Exonère totalement l'entreprise d'impôt sur les sociétés","Réduit l'impôt dû à raison de certaines dépenses de recherche et développement engagées par l'entreprise","S'applique uniquement aux entreprises de plus de 5 000 salariés","Remplace intégralement la déduction des charges de personnel de R&D"], correct:1,
+ explain:"Le CIR est un crédit d'impôt calculé sur une assiette de dépenses de R&D éligibles, imputable sur l'IS ou restituable sous conditions."},
+{theme:"Droit fiscal des affaires", text:"Le rescrit fiscal permet à un contribuable :",
+ options:["D'obtenir une remise gracieuse automatique de ses impositions","D'obtenir une prise de position formelle de l'administration sur sa situation, en principe opposable à celle-ci","De suspendre tout contrôle fiscal en cours","De bénéficier d'une exonération permanente de TVA"], correct:1,
+ explain:"Le rescrit sécurise le contribuable en lui donnant une position de l'administration qui lui est, sauf changement de situation, opposable."},
+{theme:"Droit fiscal des affaires", text:"Le contrôle sur pièces se distingue de la vérification de comptabilité en ce que :",
+ options:["Il s'effectue depuis les bureaux de l'administration, sans déplacement chez le contribuable ni débat oral et contradictoire obligatoire","Il ne peut jamais donner lieu à rectification","Il ne concerne que les particuliers","Il est systématiquement suivi d'une procédure pénale"], correct:0,
+ explain:"Le contrôle sur pièces est un examen des déclarations depuis le bureau, sans les garanties propres à la vérification sur place (débat oral et contradictoire notamment)."},
+{theme:"Droit fiscal des affaires", text:"En cas de manquement délibéré établi par l'administration, la majoration applicable aux droits éludés est, en principe, de :",
+ options:["10 %","40 %","80 %","150 %"], correct:1,
+ explain:"Le manquement délibéré (mauvaise foi) est sanctionné par une majoration de 40 %, distincte de la majoration de 80 % applicable aux manœuvres frauduleuses."},
+{theme:"Droit fiscal des affaires", text:"Une société holding est qualifiée d'« animatrice » lorsque, au-delà de la gestion d'un portefeuille de titres, elle :",
+ options:["Se contente de percevoir des dividendes de ses filiales","Participe activement à la conduite de la politique du groupe et au contrôle de ses filiales, en rendant le cas échéant des services spécifiques","Détient exclusivement des participations minoritaires","N'a aucun salarié"], correct:1,
+ explain:"La qualification de holding animatrice, déterminante pour certains régimes de faveur, suppose une implication active dans la gestion et la stratégie du groupe."},
+{theme:"Droit fiscal des affaires", text:"Les plus-values de cession de titres de participation réalisées par une société soumise à l'IS bénéficient, sous conditions de détention, d'une exonération :",
+ options:["Totale et sans aucune réintégration","Sous réserve de la réintégration d'une quote-part de frais et charges (généralement 12 % du montant brut de la plus-value)","Uniquement si la société cédante est une PME","Uniquement en cas de cession à une société du même groupe"], correct:1,
+ explain:"Le régime du long terme sur titres de participation prévoit une quasi-exonération, sous réserve d'une quote-part de frais et charges de 12 % assise sur la plus-value brute."},
+{theme:"Droit fiscal des affaires", text:"Le taux normal de TVA applicable en France est actuellement de :",
+ options:["5,5 %","10 %","20 %","33,33 %"], correct:2,
+ explain:"Le taux normal de TVA en France est de 20 %, à côté de taux réduits (5,5 %, 10 %) applicables à certains biens et services."},
+{theme:"Droit fiscal des affaires", text:"Le principe de territorialité de la TVA repose principalement sur :",
+ options:["La nationalité du prestataire","Le lieu où l'opération est réputée se situer, généralement le lieu de consommation ou d'utilisation du bien ou du service","Le siège social de l'acheteur uniquement, quelle que soit l'opération","Le pays d'origine des matières premières"], correct:1,
+ explain:"La TVA suit des règles de territorialité déterminant le pays où l'opération est imposable, en général le lieu de consommation."},
+{theme:"Droit fiscal des affaires", text:"La Cotisation sur la Valeur Ajoutée des Entreprises (CVAE) est assise sur :",
+ options:["Le chiffre d'affaires brut de l'entreprise","La valeur ajoutée produite par l'entreprise","Le seul résultat net comptable","Les seuls effectifs salariés"], correct:1,
+ explain:"La CVAE est calculée à partir de la valeur ajoutée produite, contrairement à la CFE assise sur la valeur locative des biens."},
+{theme:"Droit fiscal des affaires", text:"La Cotisation Foncière des Entreprises (CFE) est assise principalement sur :",
+ options:["Le chiffre d'affaires de l'entreprise","La valeur locative des biens soumis à la taxe foncière et utilisés par l'entreprise","Le nombre de salariés","Le montant du capital social"], correct:1,
+ explain:"La CFE repose sur la valeur locative foncière des biens utilisés pour l'activité professionnelle."},
+{theme:"Droit fiscal des affaires", text:"La Contribution Économique Territoriale (CET) est composée de :",
+ options:["La TVA et la CSG","La CFE et la CVAE","L'IS et l'IR","La taxe d'habitation et la taxe foncière"], correct:1,
+ explain:"La CET regroupe la Cotisation Foncière des Entreprises (CFE) et la Cotisation sur la Valeur Ajoutée des Entreprises (CVAE)."},
+{theme:"Droit fiscal des affaires", text:"Le report en avant des déficits fiscaux en matière d'IS permet :",
+ options:["Une imputation illimitée dans le temps, mais plafonnée en montant au-delà d'un certain seuil de bénéfice","Une imputation limitée à 3 exercices suivants","Une imputation uniquement sur les plus-values à long terme","La suppression pure et simple du déficit après un an"], correct:0,
+ explain:"Le déficit peut être reporté sans limitation de durée, mais son imputation est plafonnée en valeur au-delà d'un seuil de bénéfice imposable."},
+{theme:"Droit fiscal des affaires", text:"Le mécanisme du report en arrière des déficits (carry-back) permet à une société :",
+ options:["D'imputer un déficit sur le bénéfice de l'exercice précédent et d'obtenir une créance de carry-back sur le Trésor","D'annuler définitivement l'IS des trois derniers exercices","D'obtenir un remboursement automatique de la TVA","De transférer son déficit à une société tierce sans lien capitalistique"], correct:0,
+ explain:"Le carry-back permet d'imputer le déficit sur le bénéfice antérieur, générant une créance sur l'État, mobilisable sous conditions."},
+{theme:"Droit fiscal des affaires", text:"Les amortissements dérogatoires correspondent :",
+ options:["À un supplément d'amortissement purement fiscal, comptabilisé en provision réglementée, sans traduire une dépréciation économique réelle supplémentaire","À un amortissement obligatoire pour tous les biens immobiliers","À une charge définitivement perdue pour l'entreprise","À un crédit d'impôt spécifique"], correct:0,
+ explain:"Les amortissements dérogatoires traduisent la différence entre l'amortissement fiscalement autorisé et l'amortissement économique, comptabilisée en provision réglementée."},
+{theme:"Droit fiscal des affaires", text:"Dans le régime de droit commun des sociétés de personnes (ex. SNC n'ayant pas opté pour l'IS), le résultat est imposé :",
+ options:["Au nom de la société elle-même, à l'IS","Au nom de chaque associé, à hauteur de sa quote-part, à l'impôt sur le revenu ou l'IS selon sa qualité","Il n'y a aucune imposition tant que le résultat n'est pas distribué","Uniquement au nom du gérant"], correct:1,
+ explain:"Les sociétés de personnes sont, sauf option pour l'IS, translucides fiscalement : le résultat est imposé directement chez chaque associé."},
+{theme:"Droit fiscal des affaires", text:"Une convention fiscale internationale a principalement pour objet :",
+ options:["D'unifier les taux d'imposition entre les deux États signataires","D'éviter les doubles impositions et de répartir le droit d'imposer entre les États concernés","De supprimer toute imposition dans les deux pays","De s'appliquer uniquement aux particuliers, jamais aux entreprises"], correct:1,
+ explain:"Les conventions fiscales bilatérales visent à éliminer les doubles impositions et à répartir les droits d'imposition entre États."},
+{theme:"Droit fiscal des affaires", text:"La méthode du prix comparable sur le marché libre (CUP), en matière de prix de transfert, consiste à :",
+ options:["Comparer le prix pratiqué dans une transaction intragroupe avec celui pratiqué dans des transactions comparables entre entreprises indépendantes","Fixer arbitrairement un prix sans référence externe","Appliquer systématiquement une marge de 5 %","Ignorer les transactions entre entreprises liées"], correct:0,
+ explain:"La méthode CUP compare le prix intragroupe à celui observé sur le marché libre pour des transactions similaires entre parties indépendantes."},
+{theme:"Droit fiscal des affaires", text:"La déduction de la TVA grevant une dépense suppose notamment, sur le fond, que :",
+ options:["Le bien ou service soit utilisé pour les besoins d'opérations imposables ouvrant droit à déduction","La facture soit rédigée en anglais","Le fournisseur soit établi hors de France","La dépense concerne exclusivement des biens immobiliers"], correct:0,
+ explain:"La déduction de la TVA suppose un lien avec des opérations elles-mêmes soumises à la TVA et ouvrant droit à déduction, outre des conditions de forme (facture régulière)."},
+{theme:"Droit fiscal des affaires", text:"L'« exit tax » applicable à certains contribuables transférant leur domicile fiscal hors de France vise à imposer :",
+ options:["Les revenus salariaux perçus à l'étranger","Les plus-values latentes sur certains droits sociaux et valeurs mobilières détenus au moment du transfert","La totalité du patrimoine immobilier situé en France","Les seules plus-values déjà réalisées avant le transfert"], correct:1,
+ explain:"L'exit tax vise les plus-values latentes constatées sur certains titres au moment du transfert de domicile fiscal, afin d'éviter une optimisation par changement de résidence."},
+{theme:"Droit fiscal des affaires", text:"En cas de contestation d'une imposition supplémentaire, le contribuable peut demander :",
+ options:["L'annulation automatique de la procédure","Un sursis de paiement, sous conditions, le temps que sa réclamation soit examinée","Une remise gracieuse automatique","Le transfert du litige au juge pénal"], correct:1,
+ explain:"Le sursis de paiement permet, sous certaines conditions (garanties notamment), de suspendre le recouvrement pendant l'examen de la réclamation."},
+{theme:"Droit fiscal des affaires", text:"Dans un groupe d'intégration fiscale, l'impôt sur les sociétés du groupe est acquitté par :",
+ options:["Chaque filiale, séparément, pour sa quote-part","La seule société mère intégrante, seule redevable de l'IS d'ensemble","Le commissaire aux comptes du groupe","L'administration fiscale, sans intervention des sociétés"], correct:1,
+ explain:"La société mère intégrante est seule redevable de l'IS calculé sur le résultat d'ensemble du groupe intégré."},
+{theme:"Droit fiscal des affaires", text:"Le défaut de production, ou l'insuffisance, de la documentation prix de transfert exigée de certaines entreprises peut entraîner :",
+ options:["Aucune conséquence, la documentation étant purement facultative","Une amende spécifique, indépendamment de tout redressement du résultat imposable","La dissolution automatique de la société","La perte immédiate de la personnalité morale"], correct:1,
+ explain:"Le défaut de documentation prix de transfert expose à une amende spécifique prévue par le Livre des procédures fiscales."},
+{theme:"Droit fiscal des affaires", text:"En cas de vérification de comptabilité d'une entreprise tenant une comptabilité informatisée, celle-ci doit notamment :",
+ options:["Remettre à l'administration le Fichier des Écritures Comptables (FEC) sous format dématérialisé","Ressaisir manuellement l'ensemble de sa comptabilité sur papier","Refuser tout accès à ses données informatiques","Détruire les données antérieures à l'exercice vérifié"], correct:0,
+ explain:"La remise du FEC est une obligation légale en cas de contrôle d'une comptabilité tenue au moyen de systèmes informatisés."},
+{theme:"Droit fiscal des affaires", text:"En cas de désaccord entre l'administration et le contribuable sur la mise en œuvre de la procédure d'abus de droit fiscal, celui-ci peut saisir :",
+ options:["Le Conseil constitutionnel","Le comité de l'abus de droit fiscal, dont l'avis est consultatif","La Cour de cassation directement, sans juge du fond préalable","Le procureur de la République uniquement"], correct:1,
+ explain:"Le comité de l'abus de droit fiscal rend un avis consultatif, qui peut influer sur la charge de la preuve devant le juge de l'impôt."},
+{theme:"Droit fiscal des affaires", text:"Pour intégrer une filiale dans un groupe d'intégration fiscale, la société mère doit en détenir, directement ou indirectement, au moins :",
+ options:["50 % du capital","75 % du capital","95 % du capital","100 % du capital, sans exception"], correct:2,
+ explain:"Le régime de l'intégration fiscale exige une détention d'au moins 95 % du capital de la filiale intégrée, de manière continue sur l'exercice."},
+{theme:"Droit fiscal des affaires", text:"Concernant les aspects fiscaux, la mission du commissaire aux comptes consiste principalement à :",
+ options:["Valider formellement la conformité fiscale complète de l'entreprise vis-à-vis de l'administration","Apprécier l'incidence des risques fiscaux sur les comptes et relever, le cas échéant, les anomalies significatives ou les faits susceptibles de révélation","Se substituer à l'expert-comptable pour établir les déclarations fiscales","Garantir contractuellement l'absence de tout redressement fiscal futur"], correct:1,
+ explain:"Le CAC n'audite pas la conformité fiscale en tant que telle, mais apprécie l'incidence des risques fiscaux identifiés sur la sincérité des comptes."},
+{theme:"Droit fiscal des affaires", text:"La notion d'établissement stable permet notamment de déterminer :",
+ options:["Le taux de TVA applicable à un bien meuble","Si une entreprise étrangère est imposable en France à raison de l'activité qu'elle y exerce","Le montant du capital social minimum d'une société","La nationalité des associés d'une société"], correct:1,
+ explain:"Un établissement stable caractérise une implantation suffisante pour justifier l'imposition, en France, des bénéfices qui lui sont rattachables."},
+{theme:"Droit fiscal des affaires", text:"Le régime de la franchise en base de TVA permet à une entreprise, sous conditions de chiffre d'affaires :",
+ options:["De facturer la TVA à un taux réduit spécifique","De ne pas facturer la TVA à ses clients, tout en ne pouvant pas la déduire sur ses achats","De bénéficier d'un remboursement automatique de TVA","D'être exonérée définitivement d'impôt sur les sociétés"], correct:1,
+ explain:"Sous certains seuils de chiffre d'affaires, l'entreprise ne facture pas de TVA mais ne peut pas non plus la récupérer sur ses propres achats."},
+{theme:"Droit fiscal des affaires", text:"Le principe de l'annualité de l'impôt sur les sociétés signifie que :",
+ options:["L'impôt n'est dû qu'une fois tous les deux ans","Le résultat imposable est déterminé et l'impôt calculé au titre de chaque exercice, en principe de douze mois","L'entreprise choisit librement la périodicité de son imposition","L'impôt est calculé sur une moyenne triennale des résultats"], correct:1,
+ explain:"Sauf exceptions, chaque exercice, en principe annuel, donne lieu à la détermination d'un résultat imposable distinct et à son imposition propre."},
+{theme:"Droit fiscal des affaires", text:"À la différence de l'optimisation fiscale, la fraude fiscale se caractérise par :",
+ options:["Le simple choix de la voie fiscale la moins imposée, dans le respect de la loi","Une violation délibérée des règles fiscales, par dissimulation ou manœuvres frauduleuses","Une pratique parfaitement licite et jamais sanctionnée","Une notion purement théorique sans traduction pénale"], correct:1,
+ explain:"La fraude fiscale suppose une violation intentionnelle de la loi fiscale, alors que l'optimisation reste, en principe, dans le cadre légal."},
+{theme:"Droit fiscal des affaires", text:"La différence entre la TVA collectée et la TVA déductible correspond, pour une période donnée, à :",
+ options:["Le chiffre d'affaires hors taxes de l'entreprise","La TVA nette due par l'entreprise à l'État (ou son crédit de TVA si le solde est négatif)","Le résultat comptable de l'exercice","Le montant de l'impôt sur les sociétés dû"], correct:1,
+ explain:"La TVA due (ou le crédit de TVA) résulte de la différence entre la TVA collectée sur les ventes et la TVA déductible sur les achats."},
+{theme:"Droit fiscal des affaires", text:"Historiquement, l'engagement de poursuites pénales pour fraude fiscale nécessitait, sauf exceptions récentes, l'avis préalable de :",
+ options:["La Commission des Infractions Fiscales (CIF)","Le Conseil d'État","La Cour des comptes","Le comité de l'abus de droit fiscal"], correct:0,
+ explain:"L'avis de la Commission des Infractions Fiscales conditionnait traditionnellement les poursuites pénales, un dispositif assoupli par des réformes récentes pour les dossiers les plus graves."},
+{theme:"Droit fiscal des affaires", text:"Le principe de territorialité de l'impôt sur les sociétés en France conduit, en principe, à :",
+ options:["Imposer en France l'ensemble des bénéfices mondiaux d'une entreprise française","N'imposer en France que les bénéfices réalisés par des entreprises exploitées en France, sous réserve des conventions fiscales","Exonérer totalement les bénéfices réalisés à l'étranger sans aucune condition","Imposer deux fois les mêmes bénéfices, en France et à l'étranger, sans mécanisme correcteur"], correct:1,
+ explain:"Contrairement à d'autres systèmes fiscaux, la France retient un principe de territorialité : seuls les bénéfices des entreprises exploitées en France sont en principe imposés à l'IS, sous réserve des conventions internationales."},
+
+/* ---------------- DROIT PÉNAL DES AFFAIRES (40) ---------------- */
+{theme:"Droit pénal des affaires", text:"L'abus de biens sociaux suppose notamment un usage des biens ou du crédit de la société :",
+ options:["Conforme à l'intérêt social mais sans autorisation préalable","Contraire à l'intérêt social, à des fins personnelles, dans un but frauduleux, en connaissance de cause","Réalisé exclusivement au profit d'un tiers non-associé","Réalisé uniquement par un salarié non-mandataire social"], correct:1,
+ explain:"L'ABS exige un usage contraire à l'intérêt social, à des fins personnelles, de mauvaise foi."},
+{theme:"Droit pénal des affaires", text:"Le délit de présentation ou de publication de comptes annuels ne donnant pas une image fidèle suppose :",
+ options:["Une simple erreur comptable, même de bonne foi","Une intention frauduleuse de dissimuler la véritable situation de la société","Uniquement des comptes consolidés","Un préjudice effectivement subi par un tiers"], correct:1,
+ explain:"L'intention frauduleuse est un élément constitutif essentiel ; une simple erreur ne suffit pas à caractériser le délit."},
+{theme:"Droit pénal des affaires", text:"Le délit de banqueroute peut notamment être caractérisé par :",
+ options:["Le seul fait d'être en cessation des paiements","La tenue d'une comptabilité fictive, incomplète ou irrégulière, en période de cessation des paiements ou y ayant contribué","Le seul retard dans le dépôt des comptes annuels","La perception d'un salaire par le dirigeant"], correct:1,
+ explain:"La comptabilité fictive ou irrégulière en lien avec la cessation des paiements peut caractériser la banqueroute."},
+{theme:"Droit pénal des affaires", text:"L'article L. 820-7 du Code de commerce sanctionne pénalement le commissaire aux comptes qui :",
+ options:["Refuse de certifier les comptes sans motif","Donne ou confirme des informations mensongères, ou ne révèle pas au procureur les faits délictueux dont il a eu connaissance","Facture des honoraires jugés excessifs","Démissionne en cours de mandat"], correct:1,
+ explain:"L'article L. 820-7 vise les informations mensongères et la non-révélation des faits délictueux."},
+{theme:"Droit pénal des affaires", text:"Le secret professionnel du commissaire aux comptes :",
+ options:["Est absolu et ne connaît aucune exception","Est levé à l'égard du procureur de la République pour la révélation des faits délictueux et dans certains autres cas prévus par la loi","Ne s'applique qu'aux comptes consolidés","N'existe pas en droit français"], correct:1,
+ explain:"Le secret professionnel connaît des exceptions légales, notamment la révélation des faits délictueux au procureur."},
+{theme:"Droit pénal des affaires", text:"La corruption dite « privée » (entre personnes de droit privé) suppose notamment :",
+ options:["Le seul fait d'offrir un cadeau de faible valeur à un client","Le fait de proposer ou d'accepter, sans droit, un avantage en vue d'accomplir ou de s'abstenir d'accomplir un acte de sa fonction ou facilité par sa fonction","Une infraction qui ne concerne que les agents publics","Un simple manquement contractuel entre deux sociétés"], correct:1,
+ explain:"La corruption, active ou passive, suppose un pacte entre le corrupteur et le corrompu autour d'un acte lié à la fonction de ce dernier."},
+{theme:"Droit pénal des affaires", text:"Le délit d'initié suppose notamment :",
+ options:["L'utilisation d'une information privilégiée, non publique, en vue de réaliser ou permettre une opération sur un titre avant que cette information ne soit rendue publique","La simple détention de titres d'une société cotée","La communication publique d'une information financière officielle","Une opération réalisée uniquement par un dirigeant social"], correct:0,
+ explain:"Le délit d'initié repose sur l'exploitation d'une information privilégiée non publique avant sa divulgation au marché."},
+{theme:"Droit pénal des affaires", text:"Le blanchiment de capitaux consiste notamment à :",
+ options:["Détenir de bonne foi des fonds d'origine licite","Faciliter, par tout moyen, la justification mensongère de l'origine de biens ou de revenus provenant directement ou indirectement d'un crime ou d'un délit","Effectuer un virement bancaire international, quelle qu'en soit la cause","Omettre de déclarer un revenu par simple négligence"], correct:1,
+ explain:"Le blanchiment suppose la connaissance de l'origine frauduleuse des fonds et un acte destiné à en dissimuler ou justifier faussement l'origine."},
+{theme:"Droit pénal des affaires", text:"Le faux en écriture (notamment comptable) suppose :",
+ options:["Une simple erreur matérielle sans intention","Une altération frauduleuse de la vérité, dans un écrit, de nature à causer un préjudice","Un document nécessairement authentifié par un officier public","L'absence de tout préjudice pour être caractérisé"], correct:1,
+ explain:"Le faux exige une altération frauduleuse de la vérité, dans un support pertinent, susceptible de causer un préjudice à autrui."},
+{theme:"Droit pénal des affaires", text:"En droit pénal français, la responsabilité pénale des personnes morales :",
+ options:["N'existe pas ; seules les personnes physiques peuvent être pénalement responsables","Est engagée pour les infractions commises, pour leur compte, par leurs organes ou représentants","Exclut toute sanction financière, seules des sanctions symboliques étant possibles","Ne peut jamais se cumuler avec celle des dirigeants personnes physiques"], correct:1,
+ explain:"Les personnes morales peuvent être pénalement responsables des infractions commises pour leur compte par leurs organes ou représentants, cette responsabilité pouvant se cumuler avec celle des personnes physiques."},
+{theme:"Droit pénal des affaires", text:"Le délit de favoritisme concerne principalement :",
+ options:["L'octroi d'un avantage injustifié dans le cadre de la passation de marchés publics ou délégations de service public, en violation des règles de mise en concurrence","La préférence donnée à un salarié lors d'une promotion interne","Le choix d'un fournisseur par une société privée sans procédure d'appel d'offres","Une pratique exclusivement réservée aux collectivités territoriales"], correct:0,
+ explain:"Le favoritisme sanctionne la violation des règles de publicité et de mise en concurrence dans les marchés publics et assimilés."},
+{theme:"Droit pénal des affaires", text:"Le recel suppose notamment :",
+ options:["La simple découverte fortuite d'un bien perdu","La dissimulation, la détention ou la transmission d'une chose que l'on sait provenir d'un crime ou d'un délit","Le fait d'être l'auteur principal de l'infraction d'origine","Une infraction qui ne peut jamais concerner des fonds"], correct:1,
+ explain:"Le recel exige la connaissance de l'origine frauduleuse du bien détenu, transmis ou dissimulé."},
+{theme:"Droit pénal des affaires", text:"Face à la non-révélation de faits délictueux par un commissaire aux comptes, les conséquences possibles relèvent :",
+ options:["Uniquement d'une sanction disciplinaire interne à la profession","D'un cumul possible de responsabilités civile, pénale et disciplinaire","Exclusivement d'une action civile en dommages-intérêts","D'aucune sanction si les comptes ont finalement été certifiés sans réserve"], correct:1,
+ explain:"Le manquement à l'obligation de révélation peut engager cumulativement la responsabilité civile, pénale et disciplinaire du commissaire aux comptes."},
+{theme:"Droit pénal des affaires", text:"Le trafic d'influence consiste notamment à :",
+ options:["Monnayer son influence réelle ou supposée afin d'obtenir d'une autorité ou d'une administration une décision favorable","Proposer un cadeau de faible valeur à un client sans contrepartie","Exercer normalement une fonction de représentation commerciale","Publier une information financière exacte"], correct:0,
+ explain:"Le trafic d'influence sanctionne le fait de monnayer une influence, réelle ou supposée, pour obtenir un avantage d'une autorité publique."},
+{theme:"Droit pénal des affaires", text:"La prise illégale d'intérêts vise notamment le fait, pour une personne exerçant une fonction publique, de :",
+ options:["Prendre ou conserver un intérêt dans une entreprise qu'elle a la charge de surveiller ou de contrôler","Percevoir normalement son salaire","Signer un contrat commercial pour le compte de sa collectivité","Participer à un appel d'offres en tant que candidat privé"], correct:0,
+ explain:"Ce délit vise à prévenir les conflits d'intérêts d'agents publics intervenant dans la surveillance ou le contrôle d'entités dans lesquelles ils auraient un intérêt personnel."},
+{theme:"Droit pénal des affaires", text:"L'escroquerie suppose notamment :",
+ options:["La simple négligence dans l'exécution d'un contrat","L'usage de manœuvres frauduleuses ou d'un faux nom/qualité déterminant la remise d'un bien, d'un service ou d'un consentement","Le seul non-paiement d'une facture","Une erreur commise de bonne foi par le débiteur"], correct:1,
+ explain:"L'escroquerie exige des manœuvres frauduleuses (ou l'usage d'une fausse qualité) ayant déterminé la victime à remettre un bien ou consentir un acte."},
+{theme:"Droit pénal des affaires", text:"L'abus de confiance se caractérise par :",
+ options:["Le détournement, au préjudice d'autrui, d'un bien remis à charge de le rendre, de le représenter ou d'en faire un usage déterminé","Une simple erreur de gestion sans intention frauduleuse","Le vol d'un bien appartenant à un tiers inconnu","Une infraction qui ne peut concerner que des sommes d'argent"], correct:0,
+ explain:"L'abus de confiance suppose un détournement d'un bien initialement remis volontairement, à charge d'un usage déterminé ou d'une restitution."},
+{theme:"Droit pénal des affaires", text:"Le délit d'entrave au fonctionnement du Comité Social et Économique (CSE) sanctionne notamment :",
+ options:["Le fait pour l'employeur de porter atteinte, volontairement, à la mise en place ou au fonctionnement régulier de cette instance","Le seul retard dans la transmission d'un document mineur","La consultation régulière du CSE sur ses projets","Le fait pour un salarié de démissionner du CSE"], correct:0,
+ explain:"Ce délit protège le fonctionnement des institutions représentatives du personnel contre des atteintes délibérées de l'employeur."},
+{theme:"Droit pénal des affaires", text:"Le fait de mettre obstacle aux vérifications ou contrôles du commissaire aux comptes, ou de lui refuser communication des documents utiles à sa mission, constitue :",
+ options:["Un simple manquement contractuel sans conséquence pénale","Un délit spécifique d'entrave aux fonctions du commissaire aux comptes","Une pratique tolérée si la société n'a rien à cacher","Une infraction réservée aux seules sociétés cotées"], correct:1,
+ explain:"Le Code de commerce sanctionne pénalement le fait de faire obstacle aux vérifications du commissaire aux comptes ou de lui refuser communication des documents nécessaires."},
+{theme:"Droit pénal des affaires", text:"À la différence du délit de banqueroute (sanction pénale), la faillite personnelle constitue :",
+ options:["Une peine complémentaire uniquement applicable aux personnes morales","Une sanction civile et professionnelle (notamment interdiction de gérer), distincte de la sanction pénale de banqueroute","Une simple formalité administrative sans conséquence","Un régime réservé exclusivement aux professions libérales"], correct:1,
+ explain:"La faillite personnelle emporte des interdictions professionnelles (gérer, diriger...), distinctes de la sanction pénale que constitue la banqueroute."},
+{theme:"Droit pénal des affaires", text:"Depuis la réforme de 2017, le délai de prescription de l'action publique de droit commun pour un délit est, en principe, de :",
+ options:["1 an","3 ans","6 ans","10 ans"], correct:2,
+ explain:"Le délai de prescription des délits est de 6 ans en principe (contre 3 ans auparavant), sous réserve de règles particulières pour les infractions occultes ou dissimulées."},
+{theme:"Droit pénal des affaires", text:"Le dirigeant de fait d'une société peut voir sa responsabilité pénale engagée :",
+ options:["Jamais, seule la responsabilité du dirigeant de droit pouvant être recherchée","Selon le même régime que le dirigeant de droit, dès lors qu'il exerce en toute indépendance des pouvoirs de direction","Uniquement s'il détient une part du capital social","Uniquement en cas de faute intentionnelle du dirigeant de droit"], correct:1,
+ explain:"Le dirigeant de fait, qui exerce en toute indépendance des actes positifs de gestion, encourt le même régime de responsabilité que le dirigeant de droit."},
+{theme:"Droit pénal des affaires", text:"La complicité d'une infraction suppose notamment :",
+ options:["Une simple connaissance passive des faits, sans acte matériel","Une aide ou assistance, ou la fourniture de moyens, apportée en connaissance de cause à la commission de l'infraction","La commission personnelle de l'infraction principale","Une infraction distincte, indépendante de l'infraction principale"], correct:1,
+ explain:"La complicité exige un acte positif d'aide, d'assistance ou de fourniture de moyens, réalisé en connaissance de la commission de l'infraction principale."},
+{theme:"Droit pénal des affaires", text:"La loi dite « Sapin II » a notamment renforcé la répression de :",
+ options:["La corruption d'agents publics étrangers, avec une portée pouvant s'appliquer à des faits commis à l'étranger par des entreprises françaises","Les seules infractions commises exclusivement sur le territoire français","Le seul secteur bancaire","Les infractions douanières uniquement"], correct:0,
+ explain:"La loi Sapin II a notamment étendu la portée extraterritoriale de la répression de la corruption d'agents publics étrangers."},
+{theme:"Droit pénal des affaires", text:"La loi Sapin II impose à certaines grandes entreprises la mise en place, entre autres, de :",
+ options:["Un dispositif d'alerte interne, une cartographie des risques et un code de conduite anticorruption","Un commissaire aux comptes supplémentaire obligatoire","Une cotation en bourse obligatoire","Une clause de non-concurrence pour tous les salariés"], correct:0,
+ explain:"Les entreprises visées par la loi Sapin II doivent mettre en œuvre un programme de conformité anticorruption incluant notamment cartographie des risques, code de conduite et dispositif d'alerte."},
+{theme:"Droit pénal des affaires", text:"Le statut de lanceur d'alerte, renforcé notamment par la loi Waserman, a pour objet :",
+ options:["De sanctionner systématiquement toute personne signalant des faits","De protéger, sous certaines conditions, la personne qui signale de bonne foi des faits contraires à la loi ou à l'intérêt général","D'obliger tout salarié à dénoncer ses collègues","De s'appliquer uniquement aux fonctionnaires"], correct:1,
+ explain:"Le statut protecteur du lanceur d'alerte vise à sécuriser, sous conditions (bonne foi, respect de la procédure), la personne signalant des faits répréhensibles."},
+{theme:"Droit pénal des affaires", text:"Le délit de manipulation de cours consiste à :",
+ options:["Réaliser une opération ou donner des ordres de nature à fausser le fonctionnement normal du marché d'un instrument financier","Publier des comptes annuels réguliers","Exercer son droit de vote en assemblée générale","Céder librement des titres cotés sur le marché"], correct:0,
+ explain:"Ce délit boursier sanctionne les comportements visant à fausser artificiellement le fonctionnement du marché ou le cours d'un instrument financier."},
+{theme:"Droit pénal des affaires", text:"La diffusion de fausses informations de nature à agir sur le cours d'un instrument financier constitue :",
+ options:["Un délit boursier distinct, sanctionnant l'atteinte à l'information du marché","Un simple manquement contractuel entre l'émetteur et ses actionnaires","Une pratique commerciale usuelle et licite","Une variante du délit de favoritisme"], correct:0,
+ explain:"Ce délit spécifique protège l'intégrité de l'information financière diffusée au marché, distinctement du délit d'initié."},
+{theme:"Droit pénal des affaires", text:"L'abus de pouvoirs ou de voix, infraction proche de l'abus de biens sociaux, sanctionne notamment le dirigeant qui :",
+ options:["Utilise les pouvoirs qu'il possède ou les voix dont il dispose, en cette qualité, contrairement à l'intérêt social, à des fins personnelles et de mauvaise foi","Exerce normalement les pouvoirs qui lui sont statutairement conférés","Vote conformément à l'intérêt de la société lors d'une assemblée","Convoque régulièrement les assemblées générales"], correct:0,
+ explain:"Cette incrimination vise l'usage détourné des pouvoirs ou des voix du dirigeant, dans un esprit proche de l'abus de biens sociaux."},
+{theme:"Droit pénal des affaires", text:"Pour déclencher son obligation de révélation, le commissaire aux comptes doit avoir connaissance de faits :",
+ options:["Constituant une certitude absolue et une qualification pénale déjà arrêtée par un juge","Suffisamment caractérisés et significatifs, sans qu'il lui appartienne de qualifier juridiquement l'infraction avec certitude ni de mener une enquête","De simple rumeur non vérifiée","Uniquement s'ils sont commis par un salarié non-cadre"], correct:1,
+ explain:"Le CAC révèle des faits suffisamment caractérisés qui lui paraissent délictueux, sans devoir en établir la qualification pénale certaine ni mener d'investigations approfondies."},
+{theme:"Droit pénal des affaires", text:"En France, l'autorité chargée notamment de la supervision et de la discipline de la profession de commissaire aux comptes est :",
+ options:["La Haute Autorité de l'audit (H2A), issue de la fusion avec le H3C","Le Conseil constitutionnel","La Cour de cassation","L'Autorité de la concurrence"], correct:0,
+ explain:"La Haute Autorité de l'audit (H2A) exerce, entre autres, un rôle de supervision et de discipline à l'égard des commissaires aux comptes."},
+{theme:"Droit pénal des affaires", text:"La comparution sur reconnaissance préalable de culpabilité (CRPC), dite parfois « plaider coupable à la française », permet :",
+ options:["De proposer une peine à une personne physique reconnaissant les faits, homologuée ensuite par un juge","D'éviter systématiquement toute condamnation","De s'appliquer uniquement aux crimes","De remplacer intégralement le procès pour toutes les infractions, sans exception"], correct:0,
+ explain:"La CRPC permet, pour certains délits, une proposition de peine homologuée par le juge, sur la base de la reconnaissance des faits par le mis en cause."},
+{theme:"Droit pénal des affaires", text:"La convention judiciaire d'intérêt public (CJIP) permet notamment à une personne morale mise en cause pour corruption, fraude fiscale ou blanchiment :",
+ options:["D'éviter des poursuites en payant une amende et en se soumettant à des obligations, sans reconnaissance de culpabilité","D'être automatiquement relaxée sans contrepartie","De transférer sa responsabilité à ses dirigeants personnes physiques","De ne plus jamais faire l'objet de contrôle"], correct:0,
+ explain:"La CJIP est une transaction pénale offerte aux personnes morales, sans reconnaissance de culpabilité, moyennant amende et mesures de mise en conformité."},
+{theme:"Droit pénal des affaires", text:"En matière de lutte contre le blanchiment, le commissaire aux comptes est notamment tenu :",
+ options:["D'un secret professionnel absolu, y compris envers TRACFIN","D'une obligation de déclaration de soupçon auprès de TRACFIN, qui déroge à son secret professionnel","D'informer systématiquement le client avant toute déclaration","De ne jamais examiner les opérations financières de son client"], correct:1,
+ explain:"Le CAC est soumis à une obligation de déclaration de soupçon auprès de TRACFIN en cas d'opérations suspectes, dérogatoire au secret professionnel."},
+{theme:"Droit pénal des affaires", text:"Si des comptes certifiés sans réserve par un commissaire aux comptes se révèlent ultérieurement frauduleux, sa responsabilité civile peut être engagée si sont démontrés :",
+ options:["Le seul fait que la fraude ait existé, indépendamment de tout autre élément","Une faute du commissaire aux comptes, un préjudice et un lien de causalité entre les deux","Uniquement l'existence d'un préjudice, sans besoin de faute","Une décision préalable de l'administration fiscale"], correct:1,
+ explain:"La mise en cause de la responsabilité civile du CAC suppose la démonstration cumulative d'une faute, d'un préjudice et d'un lien de causalité, comme en droit commun de la responsabilité."},
+{theme:"Droit pénal des affaires", text:"Parmi les faits pouvant caractériser une banqueroute figure notamment :",
+ options:["Le détournement ou la dissimulation d'une partie de l'actif du débiteur en période de cessation des paiements","Le simple retard de paiement d'un fournisseur","La tenue régulière d'une comptabilité conforme au plan comptable","Le paiement intégral de tous les créanciers"], correct:0,
+ explain:"Le détournement ou la dissimulation d'actif, en lien avec la cessation des paiements, constitue l'une des formes visées par le délit de banqueroute."},
+{theme:"Droit pénal des affaires", text:"Le délit d'organisation frauduleuse de son insolvabilité vise le fait, pour un débiteur, de :",
+ options:["Payer spontanément l'intégralité de ses dettes","Organiser ou aggraver son insolvabilité afin de se soustraire à l'exécution d'une condamnation patrimoniale","Demander l'ouverture d'une procédure de sauvegarde","Déclarer sincèrement son actif et son passif au tribunal"], correct:1,
+ explain:"Ce délit sanctionne les manœuvres destinées à organiser son insolvabilité pour échapper au paiement de créances, notamment après condamnation."},
+{theme:"Droit pénal des affaires", text:"Le délit de fraude fiscale suppose notamment :",
+ options:["Une simple erreur de bonne foi dans une déclaration fiscale","Le fait de se soustraire frauduleusement, ou de tenter de se soustraire, à l'établissement ou au paiement total ou partiel de l'impôt","Un redressement fiscal, quel qu'en soit le motif, même sans intention frauduleuse","Le seul retard de paiement d'un impôt, sans dissimulation"], correct:1,
+ explain:"La fraude fiscale exige une intention frauduleuse caractérisée, se traduisant par une soustraction ou tentative de soustraction à l'impôt."},
+{theme:"Droit pénal des affaires", text:"La responsabilité pénale d'une personne morale, lorsqu'elle est engagée pour une infraction commise pour son compte par un organe ou représentant :",
+ options:["Exclut nécessairement toute poursuite de la personne physique auteur des faits","Peut se cumuler avec la responsabilité pénale personnelle de la personne physique auteur ou complice des mêmes faits","Ne peut jamais donner lieu à une peine d'amende","S'applique uniquement aux sociétés cotées"], correct:1,
+ explain:"La responsabilité pénale de la personne morale n'exclut pas celle de la personne physique auteur ou complice des mêmes faits ; les deux peuvent se cumuler."},
+{theme:"Droit pénal des affaires", text:"Parmi les peines complémentaires pouvant être prononcées à l'encontre d'un dirigeant condamné pour une infraction d'affaires figure notamment :",
+ options:["L'interdiction de gérer, diriger ou contrôler, directement ou indirectement, une entreprise commerciale","L'obligation de devenir commissaire aux comptes","La nomination automatique comme mandataire judiciaire","L'exonération de toute peine principale"], correct:0,
+ explain:"L'interdiction de gérer, à titre de peine complémentaire, peut être prononcée à l'encontre d'un dirigeant condamné pour certaines infractions économiques et financières."},
+
+/* ---------------- COMPTABILITÉ ET AUDIT (40) ---------------- */
+{theme:"Comptabilité et audit", text:"Le principe comptable de prudence implique notamment de :",
+ options:["Ne jamais comptabiliser de provisions","Ne pas transférer sur des exercices ultérieurs des risques et charges nés au cours de l'exercice, quitte à retenir l'hypothèse la moins favorable en cas d'incertitude","Majorer systématiquement le résultat comptable","Ignorer les événements postérieurs à la clôture"], correct:1,
+ explain:"La prudence conduit à ne pas anticiper des gains incertains mais à provisionner les risques et charges probables, sans reporter indûment les incertitudes sur les exercices futurs."},
+{theme:"Comptabilité et audit", text:"Le principe d'indépendance (ou de séparation) des exercices implique de :",
+ options:["Rattacher chaque charge et chaque produit à l'exercice auquel il se rapporte effectivement, indépendamment de la date d'encaissement ou de décaissement","Comptabiliser toutes les charges au comptant, quelle que soit leur période de rattachement","Clôturer les comptes uniquement tous les deux ans","Ignorer les charges à payer et produits à recevoir"], correct:0,
+ explain:"Ce principe impose un rattachement des charges et produits à l'exercice qui les concerne, via notamment les charges à payer, produits à recevoir, charges et produits constatés d'avance."},
+{theme:"Comptabilité et audit", text:"En comptabilité, l'amortissement d'un actif correspond à :",
+ options:["La perte de valeur exceptionnelle et imprévisible d'un actif","La répartition systématique du montant amortissable d'un actif sur sa durée d'utilisation, traduisant la consommation des avantages économiques attendus","Une simple écriture fiscale sans traduction économique","Le remboursement d'un emprunt ayant financé l'actif"], correct:1,
+ explain:"L'amortissement traduit comptablement la consommation, sur la durée d'utilisation, des avantages économiques attendus de l'actif."},
+{theme:"Comptabilité et audit", text:"La comptabilisation d'une provision pour risques et charges suppose notamment :",
+ options:["Une simple intention de la direction, sans obligation identifiée","L'existence d'une obligation à l'égard d'un tiers, dont il est probable ou certain qu'elle provoquera une sortie de ressources, et dont le montant peut être estimé de façon fiable","Un événement futur totalement hypothétique","Un accord préalable du commissaire aux comptes"], correct:1,
+ explain:"Une provision suppose une obligation existante envers un tiers, une sortie de ressources probable ou certaine, et une estimation fiable du montant."},
+{theme:"Comptabilité et audit", text:"À la différence d'une charge à payer, une provision pour risques et charges se caractérise par :",
+ options:["Une date et un montant précisément connus","Une incertitude quant à l'échéance ou au montant de l'obligation","L'absence totale d'obligation envers un tiers","Le fait qu'elle ne concerne jamais l'exercice en cours"], correct:1,
+ explain:"La charge à payer correspond à une dette certaine dans son principe et son échéance ; la provision, elle, comporte une incertitude de montant ou d'échéance."},
+{theme:"Comptabilité et audit", text:"Pour les contrats à long terme, la méthode à l'avancement, par opposition à la méthode à l'achèvement, consiste à :",
+ options:["Ne comptabiliser le résultat qu'à la livraison finale du contrat","Comptabiliser le résultat au fur et à mesure de l'avancement des travaux, en fonction du degré d'avancement du contrat","Ignorer totalement le résultat du contrat jusqu'à son terme","Comptabiliser uniquement les charges, jamais les produits, avant l'achèvement"], correct:1,
+ explain:"La méthode à l'avancement permet d'étaler la reconnaissance du résultat sur la durée du contrat, en fonction du degré d'avancement constaté."},
+{theme:"Comptabilité et audit", text:"Parmi les méthodes de consolidation, l'intégration globale s'applique en principe :",
+ options:["Aux sociétés sous contrôle exclusif de la société consolidante","Aux sociétés sous influence notable uniquement","Aux sociétés dans lesquelles la participation est inférieure à 10 %","Uniquement aux filiales étrangères"], correct:0,
+ explain:"L'intégration globale s'applique aux entités contrôlées de manière exclusive par la société consolidante, à la différence de la mise en équivalence (influence notable)."},
+{theme:"Comptabilité et audit", text:"L'écart d'acquisition (goodwill), en consolidation, correspond :",
+ options:["Au montant total du prix d'achat des titres, sans ajustement","À la différence entre le coût d'acquisition des titres et la quote-part d'actif net réévalué acquise dans la société cible","Au montant du chiffre d'affaires de la filiale acquise","À la trésorerie disponible de la société cible au jour de l'acquisition"], correct:1,
+ explain:"Le goodwill représente l'écart entre le prix payé et la quote-part de l'actif net réévalué de l'entité acquise, correspondant notamment aux éléments incorporels non individualisés."},
+{theme:"Comptabilité et audit", text:"Le test de dépréciation (impairment test) d'un actif a pour objet de vérifier que :",
+ options:["La valeur comptable de l'actif n'excède pas sa valeur recouvrable (la plus élevée entre valeur d'utilité et juste valeur diminuée des coûts de sortie)","L'actif a été correctement assuré","L'actif figure bien dans l'inventaire physique","L'actif a été acquis dans des conditions normales de marché"], correct:0,
+ explain:"Le test de dépréciation vise à s'assurer que la valeur nette comptable de l'actif ne dépasse pas sa valeur recouvrable, sous peine de constater une dépréciation."},
+{theme:"Comptabilité et audit", text:"Les Normes d'Exercice Professionnel (NEP), en France, constituent :",
+ options:["Un référentiel purement facultatif que le commissaire aux comptes peut ignorer","Le référentiel professionnel encadrant les diligences du commissaire aux comptes, largement inspiré des normes internationales d'audit (ISA)","Des normes exclusivement comptables, sans lien avec l'audit","Un texte de loi fiscal"], correct:1,
+ explain:"Les NEP encadrent les diligences professionnelles du CAC en France et sont largement issues de l'adaptation des normes internationales ISA."},
+{theme:"Comptabilité et audit", text:"Le seuil de signification (materiality), en audit, se définit comme :",
+ options:["Le montant total du chiffre d'affaires de l'entité auditée","Le montant au-delà duquel une anomalie, individuellement ou cumulée à d'autres, est susceptible d'influencer les décisions économiques des utilisateurs des comptes","Le capital social minimum légal","Le montant des honoraires du commissaire aux comptes"], correct:1,
+ explain:"Le seuil de signification permet à l'auditeur de déterminer la nature et l'étendue des diligences à mettre en œuvre, en fonction du caractère significatif des anomalies possibles."},
+{theme:"Comptabilité et audit", text:"Le risque d'audit se décompose classiquement en :",
+ options:["Risque inhérent, risque de contrôle et risque de non-détection","Risque de change, risque de taux et risque de crédit","Risque juridique, risque social et risque environnemental","Risque commercial et risque de liquidité uniquement"], correct:0,
+ explain:"Le modèle classique du risque d'audit combine risque inhérent, risque lié au contrôle interne (risque de contrôle) et risque de non-détection propre aux travaux d'audit."},
+{theme:"Comptabilité et audit", text:"Parmi les assertions d'audit relatives aux comptes figurent notamment :",
+ options:["L'existence, l'exhaustivité, l'évaluation, les droits et obligations, et la présentation/information","Le chiffre d'affaires, le résultat net et la trésorerie uniquement","La solvabilité et la liquidité de l'entreprise","Le taux d'endettement et le ratio de rentabilité"], correct:0,
+ explain:"Les assertions (existence, exhaustivité, évaluation, droits et obligations, présentation) structurent les objectifs d'audit sur chaque poste des comptes."},
+{theme:"Comptabilité et audit", text:"La circularisation (demande de confirmation directe auprès de tiers, ex. clients, banques) permet notamment au commissaire aux comptes de :",
+ options:["Obtenir des éléments probants externes et indépendants sur certains soldes ou informations","Remplacer entièrement les autres procédures d'audit","Éviter tout contact avec la direction de l'entité auditée","Réduire à néant le risque d'audit"], correct:0,
+ explain:"La circularisation fournit des éléments probants externes, considérés comme particulièrement fiables car obtenus directement de tiers indépendants."},
+{theme:"Comptabilité et audit", text:"La lettre d'affirmation obtenue par le commissaire aux comptes auprès de la direction a pour objet :",
+ options:["De se substituer à l'ensemble des autres éléments probants recueillis","De formaliser certaines déclarations de la direction sur des points spécifiques des comptes, en complément d'autres diligences d'audit","D'engager la responsabilité pénale automatique du dirigeant","De remplacer le rapport de certification"], correct:1,
+ explain:"La lettre d'affirmation complète les autres éléments probants ; elle ne saurait à elle seule justifier une opinion d'audit sur un point significatif."},
+{theme:"Comptabilité et audit", text:"Le rapport du commissaire aux comptes sur les comptes annuels peut exprimer :",
+ options:["Uniquement une certification sans réserve ou un refus, sans possibilité intermédiaire","Une certification sans réserve, une certification avec réserve(s), un refus de certifier, ou une impossibilité de certifier","Uniquement une opinion favorable, quelle que soit la situation","Une simple recommandation sans opinion formelle"], correct:1,
+ explain:"Le référentiel d'audit prévoit plusieurs types d'opinions selon la nature et l'importance des anomalies ou limitations rencontrées."},
+{theme:"Comptabilité et audit", text:"À la différence d'une réserve, une observation dans le rapport du commissaire aux comptes :",
+ options:["Modifie l'opinion exprimée sur les comptes","Attire l'attention du lecteur sur un point spécifique des comptes, sans remettre en cause l'opinion exprimée","Entraîne systématiquement un refus de certifier","N'a aucune utilité et n'est jamais utilisée en pratique"], correct:1,
+ explain:"L'observation informe le lecteur sur un point qu'il est utile de souligner, sans pour autant traduire un désaccord affectant l'opinion elle-même."},
+{theme:"Comptabilité et audit", text:"Le contrôle interne d'une entreprise se définit comme :",
+ options:["Un dispositif exclusivement destiné à détecter la fraude","L'ensemble des dispositifs mis en œuvre par la direction visant notamment la fiabilité des informations financières et la maîtrise des activités","Une obligation légale réservée aux seules sociétés cotées","Un audit externe réalisé chaque année"], correct:1,
+ explain:"Le contrôle interne recouvre l'ensemble des processus visant, entre autres, la fiabilité de l'information financière et la maîtrise des risques opérationnels."},
+{theme:"Comptabilité et audit", text:"Le principe de séparation des tâches, en contrôle interne, vise notamment à éviter :",
+ options:["Qu'une même personne cumule les fonctions d'autorisation, d'exécution, de conservation et d'enregistrement d'une même opération","Que plusieurs personnes interviennent sur un même dossier","Toute délégation de pouvoirs au sein de l'entreprise","La rotation des équipes d'audit"], correct:0,
+ explain:"La séparation des tâches limite les risques d'erreur ou de fraude en évitant qu'une seule personne maîtrise l'intégralité du processus d'une opération."},
+{theme:"Comptabilité et audit", text:"Le recours aux sondages en audit a pour objectif de :",
+ options:["Contrôler exhaustivement 100 % des opérations, sans exception","Tirer, à partir d'un échantillon représentatif, des conclusions applicables à l'ensemble de la population testée","Éviter tout travail de vérification","Se limiter aux opérations les plus anciennes de l'exercice"], correct:1,
+ explain:"Le sondage permet de fonder un jugement sur une population entière à partir de l'examen d'un échantillon, dans un souci d'efficience des travaux."},
+{theme:"Comptabilité et audit", text:"Concernant les stocks, une diligence usuelle du commissaire aux comptes consiste à :",
+ options:["Ne jamais se déplacer sur les sites de l'entreprise","Assister, ou faire assister par un tiers compétent, à l'inventaire physique des stocks lorsque celui-ci est significatif","Se fier exclusivement aux déclarations orales de la direction","Recalculer lui-même l'intégralité du coût de revient des produits"], correct:1,
+ explain:"L'assistance à l'inventaire physique permet au CAC d'obtenir des éléments probants directs sur l'existence et, en partie, l'état des stocks."},
+{theme:"Comptabilité et audit", text:"Les événements postérieurs à la clôture se distinguent en :",
+ options:["Événements financiers et événements non financiers","Événements ajustants, apportant des informations sur une situation existant à la clôture, et événements non ajustants, révélateurs d'une situation nouvelle","Événements internes et événements externes uniquement","Événements favorables et événements défavorables, sans autre distinction"], correct:1,
+ explain:"Les événements ajustants confirment une situation préexistante à la clôture (donnant lieu à ajustement des comptes), les non ajustants concernent une situation nouvelle (donnant lieu, le cas échéant, à information en annexe)."},
+{theme:"Comptabilité et audit", text:"Le principe comptable de continuité d'exploitation suppose que :",
+ options:["L'entreprise sera nécessairement liquidée dans l'année à venir","Les comptes sont établis en présumant que l'entreprise poursuivra ses activités dans un avenir prévisible","L'entreprise n'a aucune dette à long terme","Les actifs sont systématiquement évalués à leur valeur de liquidation"], correct:1,
+ explain:"La continuité d'exploitation est l'hypothèse de base de l'établissement des comptes, sauf incertitude significative ou intention de cesser l'activité."},
+{theme:"Comptabilité et audit", text:"L'obligation d'établir des comptes consolidés s'impose notamment :",
+ options:["À toutes les sociétés, sans exception, quel que soit leur effectif","Aux groupes dépassant certains seuils (bilan, chiffre d'affaires, effectifs) ou dont les titres sont admis à la négociation sur un marché réglementé","Uniquement aux sociétés dont le siège est à l'étranger","Aux seules entreprises individuelles"], correct:1,
+ explain:"L'obligation de consolider dépend du franchissement de seuils légaux, ou de la cotation sur un marché réglementé, sous réserve d'exemptions possibles."},
+{theme:"Comptabilité et audit", text:"En France, l'application du référentiel IFRS est obligatoire pour :",
+ options:["Les comptes individuels (sociaux) de toutes les sociétés","Les comptes consolidés des sociétés dont les titres sont admis à la négociation sur un marché réglementé d'un État membre de l'Union européenne","Les seules associations à but non lucratif","Aucune entreprise en France"], correct:1,
+ explain:"Le règlement européen impose les IFRS pour les comptes consolidés des sociétés cotées sur un marché réglementé européen ; les comptes individuels restent, en principe, soumis au référentiel français."},
+{theme:"Comptabilité et audit", text:"Par rapport à l'amortissement linéaire, l'amortissement dégressif se caractérise par :",
+ options:["Des dotations constantes sur toute la durée d'utilisation","Des dotations plus importantes en début de vie de l'actif, puis décroissantes","L'absence totale de dotation la première année","Une application exclusivement réservée aux immeubles"], correct:1,
+ explain:"L'amortissement dégressif accélère la constatation de la dépréciation en début de période, à la différence de l'amortissement linéaire, constant sur la durée."},
+{theme:"Comptabilité et audit", text:"Parmi les éléments suivants, lequel constitue typiquement une immobilisation incorporelle ?",
+ options:["Un véhicule utilitaire","Un brevet ou un logiciel développé ou acquis par l'entreprise","Un stock de marchandises","Une créance client"], correct:1,
+ explain:"Les brevets, marques, logiciels et autres droits similaires constituent des immobilisations incorporelles, à la différence des actifs corporels ou des éléments du cycle d'exploitation."},
+{theme:"Comptabilité et audit", text:"Une charge constatée d'avance correspond à :",
+ options:["Une charge déjà comptabilisée mais qui concerne, en tout ou partie, un exercice ultérieur","Une charge future non encore comptabilisée","Un produit à recevoir de l'exercice suivant","Une dette certaine et exigible immédiatement"], correct:0,
+ explain:"Ce compte de régularisation permet de neutraliser, sur l'exercice en cours, la part d'une charge se rapportant à un exercice futur."},
+{theme:"Comptabilité et audit", text:"Un produit constaté d'avance correspond, de façon symétrique à la charge constatée d'avance, à :",
+ options:["Un produit déjà encaissé ou facturé mais qui concerne, en tout ou partie, un exercice ultérieur","Une charge exceptionnelle de l'exercice","Un produit qui ne sera jamais comptabilisé","Une provision pour risques"], correct:0,
+ explain:"Le produit constaté d'avance neutralise, sur l'exercice, la part d'un produit facturé ou encaissé se rapportant à une prestation future non encore réalisée."},
+{theme:"Comptabilité et audit", text:"Au titre de son indépendance, le commissaire aux comptes ne peut, en principe :",
+ options:["Fournir à l'entité qu'il certifie certaines prestations de conseil incompatibles avec sa mission de certification","Facturer des honoraires pour sa mission de certification","Communiquer avec la direction de l'entité auditée","Signer plusieurs mandats de commissariat aux comptes"], correct:0,
+ explain:"Les règles déontologiques limitent strictement les prestations de conseil que le CAC peut fournir à l'entité qu'il certifie, afin de préserver son indépendance."},
+{theme:"Comptabilité et audit", text:"Le co-commissariat aux comptes, imposant la désignation d'au moins deux commissaires aux comptes, s'applique notamment :",
+ options:["À toutes les sociétés commerciales, sans exception","Aux sociétés établissant des comptes consolidés dans certaines conditions prévues par la loi","Uniquement aux associations","Jamais en droit français"], correct:1,
+ explain:"Le co-commissariat concerne notamment certaines sociétés tenues d'établir des comptes consolidés, afin de renforcer la qualité et l'indépendance de l'audit."},
+{theme:"Comptabilité et audit", text:"Les règles de rotation des associés signataires visent à :",
+ options:["Interdire définitivement à un cabinet d'auditer une entreprise donnée","Limiter la durée d'intervention d'un même signataire sur un mandat donné, afin de préserver l'indépendance et l'esprit critique de l'auditeur","Augmenter les honoraires facturés","Supprimer l'obligation de désigner un commissaire aux comptes suppléant"], correct:1,
+ explain:"La rotation périodique du signataire vise à limiter les risques de familiarité excessive avec le client et à préserver l'indépendance et le scepticisme professionnel."},
+{theme:"Comptabilité et audit", text:"En France, la durée légale du mandat d'un commissaire aux comptes titulaire est, en principe, de :",
+ options:["3 exercices","6 exercices","9 exercices","12 exercices"], correct:1,
+ explain:"Le mandat du commissaire aux comptes est en principe fixé à six exercices, sous réserve de règles spécifiques de renouvellement et de rotation."},
+{theme:"Comptabilité et audit", text:"Le rapport spécial établi par le commissaire aux comptes porte principalement sur :",
+ options:["L'ensemble des comptes annuels de la société","Les conventions réglementées conclues entre la société et certains dirigeants ou actionnaires significatifs","Le seul bilan social","La stratégie commerciale de l'entreprise"], correct:1,
+ explain:"Le rapport spécial informe les associés/actionnaires des conventions réglementées soumises à leur approbation, conclues avec des parties liées à la société."},
+{theme:"Comptabilité et audit", text:"S'agissant du risque de fraude, les normes d'audit imposent notamment au commissaire aux comptes de :",
+ options:["Ignorer ce risque, qui relève exclusivement de la direction","Faire preuve d'esprit critique tout au long de sa mission et d'identifier les risques de fraude, y compris via le contournement du contrôle interne par la direction","Se limiter aux seules déclarations écrites de la direction","Renoncer à sa mission dès le moindre soupçon, sans investigation complémentaire"], correct:1,
+ explain:"L'auditeur doit maintenir un esprit critique et intégrer spécifiquement le risque de fraude, y compris celui lié au contournement des contrôles par la direction elle-même, dans la conduite de sa mission."},
+{theme:"Comptabilité et audit", text:"Le ratio de liquidité générale se calcule, classiquement, comme :",
+ options:["Actif circulant / Passif circulant","Capitaux propres / Total du bilan","Chiffre d'affaires / Capitaux propres","Résultat net / Chiffre d'affaires"], correct:0,
+ explain:"Ce ratio, dit aussi ratio de liquidité générale ou current ratio, rapporte l'actif circulant (à moins d'un an) au passif circulant (exigible à moins d'un an)."},
+{theme:"Comptabilité et audit", text:"Le tableau des flux de trésorerie présente notamment la variation de trésorerie de l'exercice, ventilée par nature d'activité, à savoir :",
+ options:["Activités d'exploitation, d'investissement et de financement","Activités commerciales, sociales et fiscales","Activités françaises et activités internationales uniquement","Activités permanentes et activités exceptionnelles seulement"], correct:0,
+ explain:"Le tableau des flux distingue classiquement les flux liés à l'exploitation, à l'investissement et au financement, pour expliquer la variation de trésorerie."},
+{theme:"Comptabilité et audit", text:"L'approche du bilan fonctionnel permet notamment d'analyser :",
+ options:["Le fonds de roulement net global, le besoin en fonds de roulement et la trésorerie nette","Uniquement le résultat net de l'exercice","Le seul niveau d'endettement bancaire à court terme","La répartition du capital social entre associés"], correct:0,
+ explain:"Le bilan fonctionnel reclasse les postes du bilan selon leur fonction (stable, cyclique, trésorerie) pour analyser FRNG, BFR et trésorerie nette."},
+{theme:"Comptabilité et audit", text:"Le Fonds de Roulement Net Global (FRNG) se définit comme :",
+ options:["La différence entre les ressources stables et les emplois stables","La différence entre les stocks et les dettes fournisseurs","Le montant total des capitaux propres","La trésorerie disponible en banque uniquement"], correct:0,
+ explain:"Le FRNG mesure l'excédent des ressources stables (capitaux propres, dettes financières long terme) sur les emplois stables (immobilisations), disponible pour financer le cycle d'exploitation."},
+{theme:"Comptabilité et audit", text:"Le Besoin en Fonds de Roulement (BFR) correspond, en substance, à :",
+ options:["La différence entre les emplois cycliques (stocks, créances clients...) et les ressources cycliques (dettes fournisseurs...)","Le montant des immobilisations nettes de l'entreprise","Le résultat d'exploitation de l'exercice","Le montant total des capitaux propres"], correct:0,
+ explain:"Le BFR traduit le besoin de financement généré par le décalage entre les emplois et les ressources liés au cycle d'exploitation."},
+
+/* ---------------- ÉCONOMIE, FINANCE ET MANAGEMENT (40) ---------------- */
+{theme:"Économie, finance et management", text:"Le coût moyen pondéré du capital (CMPC ou WACC) représente :",
+ options:["Le coût de la seule dette financière de l'entreprise","La moyenne pondérée du coût des capitaux propres et du coût de la dette, utilisée notamment comme taux d'actualisation des flux futurs","Le taux d'intérêt légal en vigueur","Le taux de rendement exigé uniquement par les actionnaires minoritaires"], correct:1,
+ explain:"Le CMPC pondère le coût des différentes sources de financement (capitaux propres et dette) et sert souvent de taux d'actualisation dans l'évaluation d'investissements ou d'entreprises."},
+{theme:"Économie, finance et management", text:"Un projet d'investissement dont la Valeur Actuelle Nette (VAN) est positive signifie que :",
+ options:["Le projet détruit de la valeur pour l'entreprise","Le projet est censé créer de la valeur, sa rentabilité actualisée excédant le coût du capital investi","Le projet ne doit jamais être retenu","Le projet n'a aucun impact sur la trésorerie"], correct:1,
+ explain:"Une VAN positive indique que la valeur actualisée des flux de trésorerie futurs excède l'investissement initial, ce qui traduit une création de valeur."},
+{theme:"Économie, finance et management", text:"Le Taux de Rentabilité Interne (TRI) d'un projet correspond au taux d'actualisation pour lequel :",
+ options:["La VAN du projet est égale à zéro","Le résultat net comptable est maximal","Le chiffre d'affaires est multiplié par deux","Le délai de récupération est minimal"], correct:0,
+ explain:"Le TRI est, par définition, le taux d'actualisation annulant la valeur actuelle nette du projet."},
+{theme:"Économie, finance et management", text:"L'effet de levier financier se traduit par le fait que :",
+ options:["L'endettement diminue toujours la rentabilité des capitaux propres","Le recours à l'endettement peut accroître la rentabilité des capitaux propres, dès lors que la rentabilité économique excède le coût de la dette","Le taux d'endettement n'a aucun impact sur la rentabilité financière","L'entreprise ne peut jamais s'endetter au-delà de ses capitaux propres"], correct:1,
+ explain:"Lorsque la rentabilité économique est supérieure au coût de la dette, l'endettement amplifie (effet de levier positif) la rentabilité des capitaux propres."},
+{theme:"Économie, finance et management", text:"Le ratio de rentabilité économique (souvent appelé ROCE ou ROI) rapporte, classiquement :",
+ options:["Le résultat net aux capitaux propres","Le résultat d'exploitation (ou similaire) aux capitaux investis (capitaux propres + dettes financières)","Le chiffre d'affaires au nombre de salariés","La trésorerie aux dettes court terme"], correct:1,
+ explain:"Le ROCE mesure la rentabilité dégagée sur l'ensemble des capitaux investis (propres et empruntés), indépendamment du mode de financement."},
+{theme:"Économie, finance et management", text:"Le ratio de rentabilité financière (ROE) se calcule comme :",
+ options:["Résultat net / Capitaux propres","Chiffre d'affaires / Total du bilan","Résultat d'exploitation / Chiffre d'affaires","Dettes financières / Capitaux propres"], correct:0,
+ explain:"Le ROE (Return On Equity) mesure la rentabilité du point de vue des actionnaires, rapportant le résultat net aux capitaux propres investis."},
+{theme:"Économie, finance et management", text:"Le seuil de rentabilité (ou point mort) correspond au niveau de chiffre d'affaires pour lequel :",
+ options:["Le résultat de l'entreprise est nul, les charges totales égalant les produits","Le résultat est maximal","L'entreprise est en situation de cessation des paiements","La marge commerciale est négative"], correct:0,
+ explain:"Le seuil de rentabilité désigne le chiffre d'affaires à partir duquel l'entreprise commence à dégager un résultat positif, les charges totales étant couvertes."},
+{theme:"Économie, finance et management", text:"Un coût variable se distingue d'un coût fixe en ce que :",
+ options:["Il évolue proportionnellement (ou quasi) avec le niveau d'activité, contrairement au coût fixe qui reste globalement stable sur une période donnée","Il ne dépend jamais du niveau d'activité","Il est toujours supérieur au coût fixe","Il ne peut concerner que les charges de personnel"], correct:0,
+ explain:"Le coût variable fluctue avec le volume d'activité (matières premières, par exemple), alors que le coût fixe reste globalement stable indépendamment du niveau d'activité, sur une plage donnée."},
+{theme:"Économie, finance et management", text:"À la différence de la méthode des coûts complets, la méthode des coûts variables (direct costing) :",
+ options:["Intègre l'ensemble des charges fixes et variables dans le coût de revient de chaque produit","N'affecte aux produits que les charges variables, les charges fixes étant traitées globalement comme des charges de période","Ignore totalement les charges variables","Ne s'applique qu'aux entreprises industrielles"], correct:1,
+ explain:"Le direct costing n'impute aux produits que les coûts variables, ce qui facilite notamment l'analyse de la marge sur coût variable et du seuil de rentabilité."},
+{theme:"Économie, finance et management", text:"La méthode ABC (Activity Based Costing) consiste à :",
+ options:["Répartir les charges indirectes selon des clés arbitraires uniques basées sur le chiffre d'affaires","Affecter les charges indirectes aux produits via les activités qui les consomment, à l'aide d'inducteurs de coûts pertinents","Supprimer toute notion de charges indirectes","N'analyser que les charges variables"], correct:1,
+ explain:"La méthode ABC vise une allocation plus fine des charges indirectes, en les rattachant aux activités consommées par les produits via des inducteurs de coûts représentatifs."},
+{theme:"Économie, finance et management", text:"En contrôle de gestion, le budget constitue principalement :",
+ options:["Un document exclusivement destiné aux actionnaires","Un outil de pilotage prévisionnel permettant de fixer des objectifs et de suivre leur réalisation","Une obligation légale identique pour toutes les entreprises","Un substitut aux comptes annuels"], correct:1,
+ explain:"Le budget traduit financièrement les objectifs de l'entreprise sur une période donnée et sert de référence pour le suivi des réalisations (analyse des écarts)."},
+{theme:"Économie, finance et management", text:"L'analyse des écarts budgétaires permet notamment de distinguer :",
+ options:["Un écart sur volume (quantités) et un écart sur prix (ou coût unitaire)","Un écart purement comptable sans signification opérationnelle","Un écart uniquement lié à la fiscalité","Un écart qui ne concerne que les charges de personnel"], correct:0,
+ explain:"La décomposition des écarts (volume, prix/coût) permet d'identifier les causes des différences entre réalisé et budget, et d'orienter les actions correctives."},
+{theme:"Économie, finance et management", text:"La matrice BCG (Boston Consulting Group) analyse le portefeuille d'activités d'une entreprise selon :",
+ options:["Le taux de croissance du marché et la part de marché relative de l'activité","Le chiffre d'affaires et le résultat net uniquement","La localisation géographique des activités","Le nombre de salariés affectés à chaque activité"], correct:0,
+ explain:"La matrice BCG positionne les activités (vedettes, vaches à lait, dilemmes, poids morts) selon la croissance du marché et la part de marché relative détenue."},
+{theme:"Économie, finance et management", text:"Le modèle des 5 forces de Porter permet d'analyser :",
+ options:["L'attractivité et l'intensité concurrentielle d'un secteur d'activité","La seule structure financière de l'entreprise","Le climat social interne à l'entreprise","La conformité réglementaire d'une entreprise"], correct:0,
+ explain:"Ce modèle analyse la concurrence intra-sectorielle, la menace des nouveaux entrants, des produits de substitution, ainsi que le pouvoir de négociation des clients et fournisseurs."},
+{theme:"Économie, finance et management", text:"L'analyse SWOT (ou FFOM en français) permet d'étudier :",
+ options:["Les forces, faiblesses, opportunités et menaces d'une organisation","Uniquement les forces et faiblesses internes","Uniquement les opportunités et menaces de l'environnement","Le seul positionnement tarifaire d'une entreprise"], correct:0,
+ explain:"Le SWOT combine une analyse interne (forces/faiblesses) et externe (opportunités/menaces) pour éclairer la réflexion stratégique."},
+{theme:"Économie, finance et management", text:"La chaîne de valeur, développée par Porter, permet d'identifier :",
+ options:["Les seules activités commerciales de l'entreprise","L'ensemble des activités, principales et de soutien, contribuant à la création de valeur et à l'avantage concurrentiel","Le montant du capital social de l'entreprise","La liste des actionnaires de l'entreprise"], correct:1,
+ explain:"La chaîne de valeur décompose les activités de l'entreprise (principales et de soutien) afin d'identifier les sources de création de valeur et d'avantage concurrentiel."},
+{theme:"Économie, finance et management", text:"Le conseil d'administration d'une société anonyme a notamment pour rôle de :",
+ options:["Gérer au quotidien les opérations commerciales de la société","Déterminer les orientations de l'activité et veiller à leur mise en œuvre, en contrôlant la gestion de la direction générale","Remplacer le commissaire aux comptes dans ses fonctions de certification","Fixer unilatéralement le montant des impôts dus"], correct:1,
+ explain:"Le conseil d'administration définit les orientations stratégiques et exerce un contrôle sur la gestion assurée par la direction générale, sans se substituer à elle dans la gestion quotidienne."},
+{theme:"Économie, finance et management", text:"La théorie de l'agence, en gouvernance d'entreprise, met en lumière notamment :",
+ options:["L'absence totale de conflit d'intérêts entre actionnaires et dirigeants","Les conflits d'intérêts potentiels entre actionnaires (principal) et dirigeants (agent), et les coûts qui en découlent","L'obligation légale de nommer un commissaire aux comptes","La fixation du taux d'intérêt par les banques centrales"], correct:1,
+ explain:"La théorie de l'agence analyse les divergences d'intérêts possibles entre les actionnaires et les dirigeants mandatés pour gérer la société, ainsi que les mécanismes visant à les limiter."},
+{theme:"Économie, finance et management", text:"L'inflation se définit comme :",
+ options:["Une baisse généralisée et durable du niveau général des prix","Une hausse généralisée et durable du niveau général des prix","Une variation ponctuelle du prix d'un seul bien","Une augmentation du seul taux de change"], correct:1,
+ explain:"L'inflation désigne la hausse générale et durable des prix, entraînant une perte de pouvoir d'achat de la monnaie."},
+{theme:"Économie, finance et management", text:"Le Produit Intérieur Brut (PIB) mesure, en substance :",
+ options:["Le total des recettes fiscales de l'État","La somme des valeurs ajoutées produites par les agents économiques sur un territoire donné, au cours d'une période donnée","Le montant total de la dette publique","Le solde de la balance commerciale"], correct:1,
+ explain:"Le PIB agrège les valeurs ajoutées produites sur le territoire national, reflétant la richesse créée sur une période donnée."},
+{theme:"Économie, finance et management", text:"Une banque centrale utilise notamment ses taux directeurs afin de :",
+ options:["Fixer directement les salaires dans le secteur privé","Influencer les conditions de financement de l'économie et, in fine, contribuer à la maîtrise de l'inflation","Déterminer le taux d'impôt sur les sociétés","Remplacer les marchés financiers"], correct:1,
+ explain:"En modulant ses taux directeurs, la banque centrale agit sur le coût du crédit dans l'économie, avec pour objectif notamment la stabilité des prix."},
+{theme:"Économie, finance et management", text:"Parmi les facteurs pouvant influencer un taux de change entre deux devises figurent notamment :",
+ options:["Les écarts de taux d'intérêt et d'inflation entre les deux zones, ainsi que la balance commerciale","Uniquement la météo des deux pays concernés","Le seul niveau du salaire minimum","La couleur du billet de banque"], correct:0,
+ explain:"Les taux de change réagissent notamment aux écarts de taux d'intérêt, d'inflation, et à la situation de la balance commerciale entre les zones monétaires concernées."},
+{theme:"Économie, finance et management", text:"À la différence du marché secondaire, le marché financier primaire est celui sur lequel :",
+ options:["S'échangent des titres déjà émis entre investisseurs","Sont émis de nouveaux titres (actions, obligations) par les entreprises ou États pour se financer","Se négocient exclusivement des matières premières","N'interviennent que des particuliers"], correct:1,
+ explain:"Le marché primaire correspond à l'émission de titres nouveaux, tandis que le marché secondaire permet l'échange de titres déjà émis entre investisseurs."},
+{theme:"Économie, finance et management", text:"À la différence d'une obligation, une action représente :",
+ options:["Un titre de créance donnant droit à un remboursement à échéance fixe","Une part du capital social de l'entreprise, conférant notamment un droit sur les bénéfices et, en principe, un droit de vote","Un prêt bancaire classique","Un instrument dérivé uniquement"], correct:1,
+ explain:"L'action est un titre de propriété (part du capital), tandis que l'obligation est un titre de créance représentatif d'un prêt consenti à l'émetteur."},
+{theme:"Économie, finance et management", text:"Le risque de crédit, en finance, correspond principalement au risque :",
+ options:["De variation défavorable des taux de change","De défaillance d'une contrepartie dans le remboursement de sa dette","De baisse générale des marchés actions","De hausse du prix des matières premières"], correct:1,
+ explain:"Le risque de crédit (ou de contrepartie) désigne le risque qu'un débiteur ne rembourse pas, en tout ou partie, sa dette à l'échéance convenue."},
+{theme:"Économie, finance et management", text:"La diversification d'un portefeuille de titres permet notamment de :",
+ options:["Éliminer totalement tout risque, y compris le risque de marché global","Réduire le risque spécifique (non systématique) lié à chaque titre pris individuellement","Garantir un rendement positif systématique","Augmenter mécaniquement la rentabilité sans impact sur le risque"], correct:1,
+ explain:"La diversification permet de réduire le risque spécifique à chaque actif, sans pour autant éliminer le risque de marché (systématique), non diversifiable."},
+{theme:"Économie, finance et management", text:"Le modèle d'évaluation des actifs financiers (MEDAF ou CAPM) met en relation :",
+ options:["La rentabilité exigée d'un actif et son risque systématique, mesuré par le coefficient bêta","Le seul montant du capital social de l'entreprise","La rentabilité et le nombre de salariés","Le chiffre d'affaires et le résultat net"], correct:0,
+ explain:"Le MEDAF relie la rentabilité exigée par les investisseurs au risque systématique (non diversifiable) de l'actif, mesuré par son bêta par rapport au marché."},
+{theme:"Économie, finance et management", text:"L'effet de ciseau (ou ciseaux financier) désigne la situation dans laquelle :",
+ options:["Les charges de l'entreprise croissent plus rapidement que ses produits, dégradant progressivement sa rentabilité","Le chiffre d'affaires et les charges évoluent strictement de manière identique","L'entreprise réduit simultanément charges et produits","La trésorerie de l'entreprise est structurellement excédentaire"], correct:0,
+ explain:"L'effet de ciseau traduit un décalage défavorable entre l'évolution des charges (en hausse plus rapide) et celle des produits, pesant sur la rentabilité de l'entreprise."},
+{theme:"Économie, finance et management", text:"À la différence du bilan fonctionnel (analyse par fonction), le bilan financier (dit patrimonial) privilégie :",
+ options:["Une analyse de la solvabilité et de la liquidité, en classant les postes selon leur degré d'exigibilité et de liquidité","Une analyse purement fiscale des postes du bilan","Une analyse exclusivement sociale de l'entreprise","Une analyse limitée aux immobilisations incorporelles"], correct:0,
+ explain:"Le bilan financier reclasse les postes selon leur liquidité (actif) et leur exigibilité (passif), afin d'apprécier la solvabilité de l'entreprise à court et long terme."},
+{theme:"Économie, finance et management", text:"L'analyse PESTEL permet d'étudier l'environnement d'une entreprise selon six dimensions, à savoir notamment les facteurs :",
+ options:["Politiques, Économiques, Sociologiques, Technologiques, Écologiques et Légaux","Physiques, Éducatifs, Sportifs, Territoriaux, Environnementaux et Linguistiques","Personnels, Économiques, Structurels, Techniques, Éthiques et Locaux","Politiques, Éthiques, Sociaux, Territoriaux, Économiques et Logistiques"], correct:0,
+ explain:"Le PESTEL structure l'analyse de l'environnement macro-économique de l'entreprise autour des dimensions Politique, Économique, Sociologique, Technologique, Écologique et Légale."},
+{theme:"Économie, finance et management", text:"Le Business Model Canvas est un outil qui permet de :",
+ options:["Calculer précisément l'impôt sur les sociétés dû par l'entreprise","Représenter de façon synthétique les composantes clés du modèle économique d'une entreprise (proposition de valeur, clients, ressources, revenus...)","Certifier les comptes annuels d'une société","Remplacer le bilan comptable"], correct:1,
+ explain:"Le Business Model Canvas offre une représentation synthétique et visuelle des principales composantes du modèle économique d'une organisation."},
+{theme:"Économie, finance et management", text:"La Capacité d'Autofinancement (CAF) représente :",
+ options:["Le montant des dividendes distribués aux actionnaires","Les ressources internes dégagées par l'activité de l'entreprise, avant affectation, disponibles notamment pour financer investissements et remboursements d'emprunts","Le chiffre d'affaires hors taxes de l'exercice","Le montant du capital social souscrit"], correct:1,
+ explain:"La CAF traduit la capacité de l'entreprise à générer, par son activité, des ressources internes destinées à financer son développement, rembourser ses dettes ou rémunérer ses actionnaires."},
+{theme:"Économie, finance et management", text:"L'effet de levier opérationnel traduit :",
+ options:["La sensibilité du résultat d'exploitation à une variation du chiffre d'affaires, d'autant plus marquée que la part des charges fixes est importante","L'effet de l'endettement sur la rentabilité financière","Le seul impact de la fiscalité sur le résultat","L'effet des taux de change sur les exportations"], correct:0,
+ explain:"Plus la structure de coûts d'une entreprise comporte de charges fixes, plus une variation du chiffre d'affaires a un effet amplifié sur son résultat d'exploitation (levier opérationnel)."},
+{theme:"Économie, finance et management", text:"En économie, le coût d'opportunité d'une décision correspond :",
+ options:["Au coût comptable historique de l'actif concerné","À la valeur de la meilleure alternative à laquelle on renonce en prenant cette décision","Au montant de la TVA associée à la décision","Au coût de transport lié à la décision"], correct:1,
+ explain:"Le coût d'opportunité mesure ce à quoi l'on renonce (la meilleure alternative sacrifiée) en choisissant une option plutôt qu'une autre, au-delà du seul coût comptable."},
+{theme:"Économie, finance et management", text:"Le cycle de vie d'un produit comporte classiquement les phases suivantes :",
+ options:["Lancement, croissance, maturité, déclin","Achat, production, vente, recyclage","Conception, financement, cotation, retrait","Introduction, fusion, acquisition, scission"], correct:0,
+ explain:"Le modèle du cycle de vie décrit l'évolution des ventes d'un produit à travers les phases de lancement, croissance, maturité puis déclin."},
+{theme:"Économie, finance et management", text:"Parmi les stratégies génériques identifiées par Porter figurent notamment :",
+ options:["La domination par les coûts, la différenciation et la focalisation (concentration)","La diversification bancaire uniquement","La fusion-acquisition systématique","L'intégration fiscale du groupe"], correct:0,
+ explain:"Porter identifie trois grandes voies de positionnement concurrentiel : domination par les coûts, différenciation, et focalisation sur un segment ciblé."},
+{theme:"Économie, finance et management", text:"La notion d'EVA (Economic Value Added) mesure :",
+ options:["Le chiffre d'affaires additionnel généré par une nouvelle gamme de produits","La création de valeur économique résiduelle, une fois rémunéré le coût de l'ensemble des capitaux investis (dette et capitaux propres)","Le montant brut des impôts payés par l'entreprise","La valeur nominale des actions de la société"], correct:1,
+ explain:"L'EVA mesure la valeur créée au-delà de la rémunération exigée par l'ensemble des apporteurs de capitaux (au coût moyen pondéré du capital)."},
+{theme:"Économie, finance et management", text:"Le BFR normatif est un outil qui permet notamment de :",
+ options:["Calculer précisément l'impôt sur les sociétés à venir","Estimer, en fonction de ratios d'exploitation (délais de rotation), le besoin de financement du cycle d'exploitation lié à un niveau d'activité donné, utile en prévisionnel","Remplacer le bilan comptable dans les documents légaux","Déterminer le montant des dividendes à distribuer"], correct:1,
+ explain:"Le BFR normatif, construit à partir des délais d'écoulement (stocks, clients, fournisseurs) rapportés au chiffre d'affaires, sert notamment à anticiper les besoins de financement liés à la croissance de l'activité."},
+{theme:"Économie, finance et management", text:"En analyse financière, la solvabilité d'une entreprise se distingue de sa liquidité en ce qu'elle mesure :",
+ options:["La capacité à faire face à ses dettes à long terme, notamment en cas de cessation d'activité, alors que la liquidité mesure la capacité à honorer les dettes à court terme","Exactement la même chose, les deux termes étant strictement synonymes","Uniquement la trésorerie disponible en caisse","Le seul niveau du chiffre d'affaires"], correct:0,
+ explain:"La solvabilité s'apprécie généralement sur le moyen-long terme (capacité à couvrir l'ensemble du passif par l'actif), la liquidité sur le court terme (capacité à honorer les échéances proches)."},
+{theme:"Économie, finance et management", text:"Les agences de notation financière ont notamment pour rôle :",
+ options:["De fixer les taux d'intérêt des banques centrales","D'évaluer et de noter le risque de crédit d'un émetteur (État, entreprise), influençant les conditions de financement sur les marchés","De certifier les comptes des entreprises notées","De remplacer les commissaires aux comptes"], correct:1,
+ explain:"Les agences de notation évaluent la solvabilité des émetteurs de dette, cette notation influençant directement le coût auquel ceux-ci peuvent se financer sur les marchés."}
+
 ];
 
+/* ============================================================
+   LOGIQUE DE TIRAGE ALÉATOIRE (4 questions par thème = 20)
+   ============================================================ */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickSession(){
+  const themes = [...new Set(QUESTIONS_BANK.map(q => q.theme))];
+  let selected = [];
+  themes.forEach(theme => {
+    const pool = QUESTIONS_BANK.filter(q => q.theme === theme);
+    const picked = shuffle(pool).slice(0, 4);
+    selected = selected.concat(picked);
+  });
+  return shuffle(selected);
+}
+
+let sessionQuestions = pickSession();
 let current = 0;
-let answers = new Array(QUESTIONS.length).fill(null);
+let answers = new Array(sessionQuestions.length).fill(null);
 
 const qNumber = document.getElementById('qNumber');
 const qText = document.getElementById('qText');
@@ -434,7 +958,7 @@ const quizArea = document.getElementById('quizArea');
 const resultArea = document.getElementById('resultArea');
 
 function renderQuestion(){
-  const q = QUESTIONS[current];
+  const q = sessionQuestions[current];
   sectionTag.textContent = q.theme;
   qNumber.textContent = String(current+1).padStart(2,'0');
   qText.textContent = q.text;
@@ -442,7 +966,7 @@ function renderQuestion(){
   feedback.className = 'feedback';
   feedback.textContent = '';
   btnNext.disabled = true;
-  btnNext.textContent = current === QUESTIONS.length-1 ? 'Voir mon score' : 'Question suivante';
+  btnNext.textContent = current === sessionQuestions.length-1 ? 'Voir mon score' : 'Question suivante';
 
   q.options.forEach((opt, idx) => {
     const b = document.createElement('button');
@@ -452,23 +976,22 @@ function renderQuestion(){
     optionsArea.appendChild(b);
   });
 
-  progressFill.style.width = ((current)/QUESTIONS.length*100) + '%';
-  progressLabel.textContent = `Question ${current+1} / ${QUESTIONS.length}`;
+  progressFill.style.width = ((current)/sessionQuestions.length*100) + '%';
+  progressLabel.textContent = `Question ${current+1} / ${sessionQuestions.length}`;
 
-  // Si déjà répondu (retour arrière non prévu ici, mais on sécurise)
   if(answers[current] !== null){
     lockOptions(answers[current]);
   }
 }
 
 function selectAnswer(idx){
-  if(answers[current] !== null) return; // déjà répondu
+  if(answers[current] !== null) return;
   answers[current] = idx;
   lockOptions(idx);
 }
 
 function lockOptions(selectedIdx){
-  const q = QUESTIONS[current];
+  const q = sessionQuestions[current];
   const buttons = optionsArea.querySelectorAll('.opt-btn');
   buttons.forEach((b, idx) => {
     b.disabled = true;
@@ -488,7 +1011,7 @@ function lockOptions(selectedIdx){
 }
 
 btnNext.addEventListener('click', () => {
-  if(current < QUESTIONS.length - 1){
+  if(current < sessionQuestions.length - 1){
     current++;
     renderQuestion();
   } else {
@@ -500,8 +1023,9 @@ btnQuit.addEventListener('click', resetQuiz);
 document.getElementById('btnRestart').addEventListener('click', resetQuiz);
 
 function resetQuiz(){
+  sessionQuestions = pickSession();
   current = 0;
-  answers = new Array(QUESTIONS.length).fill(null);
+  answers = new Array(sessionQuestions.length).fill(null);
   resultArea.classList.add('hidden');
   quizArea.classList.remove('hidden');
   renderQuestion();
@@ -513,7 +1037,7 @@ function showResult(){
 
   let score = 0;
   const byTheme = {};
-  QUESTIONS.forEach((q, i) => {
+  sessionQuestions.forEach((q, i) => {
     if(!byTheme[q.theme]) byTheme[q.theme] = {correct:0, total:0};
     byTheme[q.theme].total++;
     if(answers[i] === q.correct){
@@ -522,19 +1046,19 @@ function showResult(){
     }
   });
 
-  const pct = Math.round(score / QUESTIONS.length * 100);
+  const pct = Math.round(score / sessionQuestions.length * 100);
   document.getElementById('scoreRing').style.setProperty('--pct', pct);
-  document.getElementById('scoreBig').textContent = `${score}/${QUESTIONS.length}`;
+  document.getElementById('scoreBig').textContent = `${score}/${sessionQuestions.length}`;
 
   let verdictText = '';
   if(pct >= 85){
-    verdictText = "Excellent niveau. Je te félicite. Les fondamentaux du droit commercial, fiscal et pénal des affaires sont solidement acquis pour l'examen. Tu seras récompensée ce soir comme il se doit. Tes désirs seront tes ordres.";
+    verdictText = "Excellent niveau sur ce tirage. Il présage du meilleur pour toi ! Les fondamentaux sont solidement acquis pour l'examen. Il se pourrait bien que l'on t'appelle bientôt 'Madame la Commissaire aux Comptes'. Il est temps de préparer ton plus beau tailleur et tes talons hauts !";
   } else if(pct >= 65){
-    verdictText = "Bon niveau général. Quelques points restent à consolider avant l'examen final, il serait bien de te reporter aux thèmes les moins bien maîtrisés ci-dessous. Je t’accorde tout de même une bonne soirée mais le martinet sera présent pour tout de même te corriger ces quelques erreurs de trop.";
+    verdictText = "Un bon niveau général. Quelques points restent à consolider — Tu peux préparer tes plus beaux talons mais n'oublies pas quand même de relire tes bouquins!";
   } else if(pct >= 40){
-    verdictText = "Niveau intermédiaire. Une révision approfondie est recommandée, en particulier sur les thèmes en retrait ci-dessous. Je trés assez déçu de ta performance. Il est fort probable que tu passes un bon moment à 4 pattes pour apprendre de tes erreurs.";
+    verdictText = "Niveau intermédiaire. Cela va être compliqué si tu ne relis pas un peu plus tes livres. Au pire, je serais là pour te consoler.";
   } else {
-    verdictText = "Le socle de connaissances nécessite un travail de fond avant l'examen. Tu es indécrottable ! Tu passeras ta soirée sur la croix de St André. Les martinets ne suffiront pas. Le fouet sera également sorti, et pas pour faire juste du bruit ";
+    verdictText = "Le socle de connaissances nécessite un travail de fond avant l'examen. Je serais là avec mon fouet pour te faire rentrer toutes ces connaissances! Tu es vraiment vilaine!! ";
   }
   document.getElementById('verdict').textContent = verdictText;
 
@@ -546,6 +1070,44 @@ function showResult(){
     row.innerHTML = `<span class="label">${theme}</span><span class="val">${byTheme[theme].correct} / ${byTheme[theme].total}</span>`;
     breakdown.appendChild(row);
   });
+
+  sendScoreEmail(score, pct, byTheme, verdictText);
+}
+
+function buildEmailBody(score, pct, byTheme, verdictText){
+  const dateStr = new Date().toLocaleString('fr-FR');
+  let lines = [];
+  lines.push(`Résultat du quiz de révision — CAFCAC`);
+  lines.push(`Date : ${dateStr}`);
+  lines.push('');
+  lines.push(`Score : ${score} / ${sessionQuestions.length} (${pct} %)`);
+  lines.push('');
+  lines.push('Détail par thème (sur ce tirage) :');
+  Object.keys(byTheme).forEach(theme => {
+    lines.push(`- ${theme} : ${byTheme[theme].correct} / ${byTheme[theme].total}`);
+  });
+  lines.push('');
+  lines.push(verdictText);
+  return lines.join('\n');
+}
+
+function sendScoreEmail(score, pct, byTheme, verdictText){
+  const to = 'florian.forthomme@gmail.com';
+  const subject = `Résultat quiz CAFCAC — ${score}/${sessionQuestions.length}`;
+  const body = buildEmailBody(score, pct, byTheme, verdictText);
+  const mailtoUrl = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  const link = document.createElement('a');
+  link.href = mailtoUrl;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  const resendBtn = document.getElementById('btnResendEmail');
+  if(resendBtn){
+    resendBtn.onclick = () => { window.location.href = mailtoUrl; };
+  }
 }
 
 renderQuestion();
