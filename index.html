@@ -938,7 +938,23 @@ function pickSession(){
     const picked = shuffle(pool).slice(0, 4);
     selected = selected.concat(picked);
   });
-  return shuffle(selected);
+  const withShuffledOptions = selected.map(shuffleQuestionOptions);
+  return shuffle(withShuffledOptions);
+}
+
+// Mélange l'ordre des options d'une question et recalcule l'index de la bonne réponse,
+// sans jamais modifier l'objet d'origine dans QUESTIONS_BANK.
+function shuffleQuestionOptions(question){
+  const indices = shuffle(question.options.map((_, i) => i));
+  const newOptions = indices.map(i => question.options[i]);
+  const newCorrect = indices.indexOf(question.correct);
+  return {
+    theme: question.theme,
+    text: question.text,
+    options: newOptions,
+    correct: newCorrect,
+    explain: question.explain
+  };
 }
 
 let sessionQuestions = pickSession();
@@ -1058,7 +1074,7 @@ function showResult(){
   } else if(pct >= 40){
     verdictText = "Niveau intermédiaire. Cela va être compliqué si tu ne relis pas un peu plus tes livres. Au pire, je serais là pour te consoler.";
   } else {
-    verdictText = "Le socle de connaissances nécessite un travail de fond avant l'examen. Je serais là avec mon fouet pour te faire rentrer toutes ces connaissances! Tu es vraiment vilaine!! ";
+    verdictText = "Le socle de connaissances nécessite un travail de fond avant l'examen. Je serais là avec mon fouet pour te faire rentrer toutes ces connaissances! Tu es vraiment vilaine!!";
   }
   document.getElementById('verdict').textContent = verdictText;
 
